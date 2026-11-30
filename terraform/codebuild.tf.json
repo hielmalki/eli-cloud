@@ -1,0 +1,86 @@
+{
+  "//": "Das geteilte CodeBuild-Projekt. Es wurde bisher von Hand angelegt. Vor dem ersten Apply importieren (Befehl in README.md) und den Plan genau lesen: Terraform zeigt jede Abweichung von der Handarbeit. Jeder Build läuft mit der Build-Rolle des jeweiligen Projekts (serviceRoleOverride), die Rolle hier gilt nur als Rückfall und darf fast nichts. Privilegiert ist der Build wegen docker build: Er ist deshalb die gefährlichste Stelle der Pipeline. Seite 14 verlangt ein getrenntes Build-Konto, das hier noch fehlt.",
+  "resource": {
+    "aws_iam_role": {
+      "codebuild_default": {
+        "name": "ssc-release-build-default",
+        "assume_role_policy": "${data.aws_iam_policy_document.codebuild_assume.json}"
+      }
+    },
+    "aws_iam_role_policy": {
+      "codebuild_default": {
+        "name": "logs-only",
+        "role": "${aws_iam_role.codebuild_default.id}",
+        "policy": "${data.aws_iam_policy_document.codebuild_default.json}"
+      }
+    },
+    "aws_codebuild_project": {
+      "release_build": {
+        "name": "${var.codebuild_project_name}",
+        "description": "Baut das Container-Image eines freigegebenen Releases.",
+        "service_role": "${aws_iam_role.codebuild_default.arn}",
+        "build_timeout": 10,
+        "queued_timeout": 10,
+        "concurrent_build_limit": "${var.codebuild_concurrent_builds}",
+        "source": {
+          "type": "S3",
+          "location": "${var.release_source_bucket}/projects"
+        },
+        "artifacts": {
+          "type": "NO_ARTIFACTS"
+        },
+        "environment": {
+          "compute_type": "BUILD_GENERAL1_SMALL",
+          "image": "aws/codebuild/standard:7.0",
+          "type": "LINUX_CONTAINER",
+          "privileged_mode": true,
+          "image_pull_credentials_type": "CODEBUILD"
+        },
+        "logs_config": {
+          "cloudwatch_logs": {
+            "status": "ENABLED"
+          }
+        }
+      }
+    }
+  },
+  "data": {
+    "aws_iam_policy_document": {
+      "codebuild_assume": {
+        "statement": [
+          {
+            "effect": "Allow",
+            "actions": [
+              "sts:AssumeRole"
+            ],
+            "principals": [
+              {
+                "type": "Service",
+                "identifiers": [
+                  "codebuild.amazonaws.com"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "codebuild_default": {
+        "statement": [
+          {
+            "sid": "Logs",
+            "effect": "Allow",
+            "actions": [
+              "logs:CreateLogGroup",
+              "logs:CreateLogStream",
+              "logs:PutLogEvents"
+            ],
+            "resources": [
+              "arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:/aws/codebuild/${var.codebuild_project_name}",
+              "arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:/aws/codebuild/${var.codebuild_project_name}:*"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

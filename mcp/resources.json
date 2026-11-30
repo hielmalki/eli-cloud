@@ -1,0 +1,27 @@
+[
+  {
+    "name": "openapi",
+    "uri": "ssc://schemas/openapi/v1",
+    "mimeType": "application/json",
+    "provider": "openapi"
+  },
+  {
+    "name": "agent-guide",
+    "uri": "ssc://guides/agent",
+    "mimeType": "text/markdown",
+    "provider": "agentGuide"
+  },
+  {
+    "name": "app-requirements",
+    "uri": "ssc://requirements/app/v1",
+    "mimeType": "application/json",
+    "provider": "appRequirements"
+  },
+  {
+    "name": "publish-script",
+    "uri": "ssc://tools/publish.mjs",
+    "mimeType": "text/javascript",
+    "provider": "publishScript",
+    "availability": "uploads"
+  }
+]

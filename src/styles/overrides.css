@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Korrektur zu components.css (die Datei bleibt unverändert).
+
+   Dort setzt `.ssc button, .ssc input … { color: inherit; font: inherit }` (Spezifität 0,1,1)
+   Farbe und Schrift zurück und schlägt damit Einzelklassen wie `.btn-primary` (0,1,0).
+   Folge: Primärbutton mit gleicher Schrift- und Hintergrundfarbe, kein halbfetter Text, keine Akzentfarbe an Links.
+   Die Regeln unten haben dieselbe Spezifität (0,1,1), stehen danach und stellen nur die gemeinten
+   Werte aus components.css wieder her. Hover-Regeln (0,2,0) bleiben unberührt.
+   ========================================================================== */
+
+:is(a, button).btn { font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); line-height: 1; }
+:is(a, button).btn-sm { font-size: var(--font-size-sm); }
+:is(a, button).btn-primary { color: var(--color-primary-text); }
+:is(a, button).btn-danger { color: var(--color-danger-solid-text); }
+:is(a, button).btn-ghost { color: var(--color-text-muted); }
+:is(a, button).btn-ghost-danger { color: var(--color-danger); }
+
+button.link-btn { color: var(--color-accent); font-weight: var(--font-weight-semibold); }
+button.back-link { color: var(--color-text-muted); font-weight: var(--font-weight-semibold); }
+button.tab { color: var(--color-text-muted); font-weight: var(--font-weight-semibold); }
+button.nav-item { color: var(--color-text-muted); font-weight: var(--font-weight-medium); }
+button.page-num { color: var(--color-text-muted); font-weight: var(--font-weight-semibold); }
+button.name-link { font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); }
+input.input-code { font-family: var(--font-mono); font-size: var(--font-size-md); }
+button.badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: 1; }
+button.badge-failed { color: var(--color-danger); }
+
+
+.authenticator-setup { display: flex; flex-direction: column; gap: var(--space-4); }
+.authenticator-qr { display: block; width: calc(var(--space-16) * 3.5); max-width: 100%; height: auto; margin-inline: auto; }
+.authenticator-manual { font-size: var(--font-size-sm); }
+.authenticator-manual summary { color: var(--color-accent); cursor: pointer; font-weight: var(--font-weight-semibold); }
+.authenticator-manual .field { margin-top: var(--space-3); }
+textarea.authenticator-key { font-family: var(--font-mono); height: auto; resize: none; overflow-wrap: anywhere; }
+
+/* Agent choices reuse the original segmented control with button semantics. */
+.segmented button[aria-pressed="true"] { background: var(--color-accent-bg); color: var(--color-accent); }
+
+/* Administration keeps the existing table design, with room for text actions. */
+.admin-table-scroll { overflow-x: auto; }
+.table-admin {
+  min-width: calc(var(--space-16) * 15);
+  --cols: minmax(calc(var(--space-16) * 3), 2.3fr) minmax(calc(var(--space-16) * 2), 1.4fr) minmax(calc(var(--space-16) * 1.5), 1fr) minmax(calc(var(--space-16) * 2), 1.2fr) minmax(calc(var(--space-16) * 3.5), 1.8fr);
+}
+
+/* Project setup uses the existing card, type, button and colour tokens. */
+.setup-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--space-5); align-items:start; }
+.setup-columns .card { min-width:0; }
+.setup-columns .code-block { white-space:pre-wrap; overflow-wrap:anywhere; }
+.setup-instructions { padding-left:var(--space-5); margin:0 0 var(--space-6); }
+.setup-instructions li { padding-left:var(--space-2); margin-bottom:var(--space-5); }
+.setup-facts { margin:0; display:grid; gap:var(--space-4); }
+.setup-facts > div { display:grid; grid-template-columns:10rem minmax(0,1fr); gap:var(--space-3); align-items:center; }
+.setup-facts dt { color:var(--color-text-muted); font-size:var(--font-size-sm); }
+.setup-facts dd { margin:0; overflow-wrap:anywhere; }
+.setup-facts dd code { font-size:var(--font-size-sm); }
+.setup-facts + .infobox { margin-top:var(--space-5); }
+.setup-copy { margin-top:var(--space-4); margin-bottom:var(--space-2); }
+@media (max-width: 62.5rem) { .setup-columns { grid-template-columns:minmax(0,1fr); } }
+@media (max-width: 37.5rem) { .setup-facts > div { grid-template-columns:minmax(0,1fr); gap:var(--space-1); } }
+
+.connection-list { list-style: none; padding: 0; margin: 0; }
+.connection-row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); padding-block: var(--space-3); }
+.connection-row + .connection-row { border-top: 0.0625rem solid var(--color-border); }
+.connection-row code { overflow-wrap: anywhere; }
+
+
+.connection-approval { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); margin-bottom: var(--space-4); background: var(--color-accent-bg); border-radius: var(--radius-md); }
+.connection-approval > .icon { flex-shrink: 0; color: var(--color-accent); }
+.connection-approval-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.connection-approval-text p { margin: var(--space-1) 0 0; }
+.connection-approval > button { flex-shrink: 0; }
+@media (max-width: 37.5rem) { .connection-approval { flex-wrap: wrap; } .connection-approval > button { margin-left: auto; } }
+
+.connection-approval-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); flex-shrink: 0; }
+
+.connection-row summary { cursor: pointer; }

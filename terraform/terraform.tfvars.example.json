@@ -1,0 +1,20 @@
+{
+  "//": "Kopiere diese Datei nach terraform.tfvars.json. lambda_subnet_ids sind die Subnets, in denen die Lambda läuft (daraus liest Terraform VPC und Zonen). lambda_subnet_cidrs sind drei freie /24-Blöcke im VPC für die Dual-Stack-Subnets (Default-VPC: 172.31.101.0/24 bis 172.31.103.0/24). Bei einer Neuinstallation zuerst die bisherigen Subnets eintragen, nach dem Anlegen die neuen aus \"terraform output lambda_subnet_ids\". lambda_security_group_ids sind die Sicherheitsgruppen der Lambda.",
+  "lambda_subnet_ids": [
+    "subnet-replace-with-first-subnet-id",
+    "subnet-replace-with-second-subnet-id",
+    "subnet-replace-with-third-subnet-id"
+  ],
+  "public_subnet_cidr": "172.31.100.0/24",
+  "lambda_subnet_cidrs": [
+    "172.31.101.0/24",
+    "172.31.102.0/24",
+    "172.31.103.0/24"
+  ],
+  "release_source_bucket": "replace-with-your-versioned-bucket",
+  "platform_lambda_role_name": "",
+  "lambda_security_group_ids": [
+    "sg-replace-with-first-security-group-id",
+    "sg-replace-with-second-security-group-id"
+  ]
+}

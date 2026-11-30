@@ -1,0 +1,44 @@
+{
+  "//": "Zwei Weckrufe für den Worker neben der Queue: Ein fertiger Build löst den nächsten Schritt sofort aus. Und ein Zeitplan gleicht offene Aufträge ab: abgelaufene Leases, verlorene Nachrichten, nicht versendete Outbox-Zeilen. FIFO kennt keinen Timer je Nachricht, deshalb der Zeitplan.",
+  "resource": {
+    "aws_cloudwatch_event_rule": {
+      "codebuild_finished": {
+        "name": "ssc-release-build-finished",
+        "description": "Ein Build des geteilten CodeBuild-Projekts ist zu Ende.",
+        "event_pattern": "${jsonencode({ source = [\"aws.codebuild\"], \"detail-type\" = [\"CodeBuild Build State Change\"], detail = { \"project-name\" = [var.codebuild_project_name], \"build-status\" = [\"SUCCEEDED\", \"FAILED\", \"FAULT\", \"STOPPED\", \"TIMED_OUT\"] } })}"
+      },
+      "reconcile": {
+        "name": "ssc-release-reconcile",
+        "description": "Gleicht offene Release-Aufträge ab.",
+        "schedule_expression": "${var.reconcile_rate}"
+      }
+    },
+    "aws_cloudwatch_event_target": {
+      "codebuild_finished": {
+        "rule": "${aws_cloudwatch_event_rule.codebuild_finished.name}",
+        "arn": "${aws_lambda_function.release_worker.arn}"
+      },
+      "reconcile": {
+        "rule": "${aws_cloudwatch_event_rule.reconcile.name}",
+        "arn": "${aws_lambda_function.release_worker.arn}",
+        "input": "{\"task\":\"reconcile\"}"
+      }
+    },
+    "aws_lambda_permission": {
+      "codebuild_finished": {
+        "statement_id": "AllowCodeBuildEvents",
+        "action": "lambda:InvokeFunction",
+        "function_name": "${aws_lambda_function.release_worker.function_name}",
+        "principal": "events.amazonaws.com",
+        "source_arn": "${aws_cloudwatch_event_rule.codebuild_finished.arn}"
+      },
+      "reconcile": {
+        "statement_id": "AllowReconcileSchedule",
+        "action": "lambda:InvokeFunction",
+        "function_name": "${aws_lambda_function.release_worker.function_name}",
+        "principal": "events.amazonaws.com",
+        "source_arn": "${aws_cloudwatch_event_rule.reconcile.arn}"
+      }
+    }
+  }
+}

@@ -1,0 +1,435 @@
+[
+ {
+  "id": "projects_creator_fk",
+  "table": "projects",
+  "local": [
+   "created_by_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "projects_active_deployment_fk",
+  "table": "projects",
+  "local": [
+   "id",
+   "active_deployment_id"
+  ],
+  "target": "deployments",
+  "remote": [
+   "project_id",
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "projects_owner_fk",
+  "table": "projects",
+  "local": [
+   "owner_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "grants_user_id_fk",
+  "table": "project_grants",
+  "local": [
+   "user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "grants_granted_by_user_id_fk",
+  "table": "project_grants",
+  "local": [
+   "granted_by_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "grants_revoked_by_user_id_fk",
+  "table": "project_grants",
+  "local": [
+   "revoked_by_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "grants_project_fk",
+  "table": "project_grants",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "audit_actor_user_id_fk",
+  "table": "audit_events",
+  "local": [
+   "actor_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "audit_target_user_id_fk",
+  "table": "audit_events",
+  "local": [
+   "target_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "audit_workspace_id_fk",
+  "table": "audit_events",
+  "local": [
+   "workspace_id"
+  ],
+  "target": "legacy_workspaces",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "audit_project_id_fk",
+  "table": "audit_events",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "deployments_project_fk",
+  "table": "deployments",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "deployments_creator_fk",
+  "table": "deployments",
+  "local": [
+   "created_by_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "deployments_release_id_fkey",
+  "table": "deployments",
+  "local": [
+   "release_id"
+  ],
+  "target": "release_reviews",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "NO ACTION",
+  "deferred": false
+ },
+ {
+  "id": "operations_project_fk",
+  "table": "project_operations",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "operations_requester_fk",
+  "table": "project_operations",
+  "local": [
+   "requested_by_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "workspaces_owner_fk",
+  "table": "legacy_workspaces",
+  "local": [
+   "owner_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "workspaces_owner_membership_fk",
+  "table": "legacy_workspaces",
+  "local": [
+   "id",
+   "owner_user_id"
+  ],
+  "target": "legacy_workspace_memberships",
+  "remote": [
+   "workspace_id",
+   "user_id"
+  ],
+  "on_delete": "NO ACTION",
+  "deferred": true
+ },
+ {
+  "id": "memberships_workspace_fk",
+  "table": "legacy_workspace_memberships",
+  "local": [
+   "workspace_id"
+  ],
+  "target": "legacy_workspaces",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "memberships_user_fk",
+  "table": "legacy_workspace_memberships",
+  "local": [
+   "user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ },
+ {
+  "id": "mcp_pairing_requests_project_id_fkey",
+  "table": "mcp_pairing_requests",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "mcp_pairing_requests_approved_by_fkey",
+  "table": "mcp_pairing_requests",
+  "local": [
+   "approved_by"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "mcp_pairing_requests_connection_id_fkey",
+  "table": "mcp_pairing_requests",
+  "local": [
+   "connection_id"
+  ],
+  "target": "mcp_connections",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "SET NULL",
+  "deferred": false
+ },
+ {
+  "id": "mcp_connections_project_id_fkey",
+  "table": "mcp_connections",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "mcp_connections_user_id_fkey",
+  "table": "mcp_connections",
+  "local": [
+   "user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "mcp_connection_keys_project_id_fkey",
+  "table": "mcp_connection_keys",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "mcp_connection_keys_user_id_fkey",
+  "table": "mcp_connection_keys",
+  "local": [
+   "user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "release_reviews_project_id_fkey",
+  "table": "release_reviews",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "release_reviews_requested_by_user_id_fkey",
+  "table": "release_reviews",
+  "local": [
+   "requested_by_user_id"
+  ],
+  "target": "users",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "NO ACTION",
+  "deferred": false
+ },
+ {
+  "id": "release_builds_release_id_fkey",
+  "table": "release_builds",
+  "local": [
+   "release_id"
+  ],
+  "target": "release_reviews",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "release_jobs_project_id_fkey",
+  "table": "release_jobs",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "release_jobs_release_id_fkey",
+  "table": "release_jobs",
+  "local": [
+   "release_id"
+  ],
+  "target": "release_reviews",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "CASCADE",
+  "deferred": false
+ },
+ {
+  "id": "app_resources_project_id_fkey",
+  "table": "app_resources",
+  "local": [
+   "project_id"
+  ],
+  "target": "projects",
+  "remote": [
+   "id"
+  ],
+  "on_delete": "RESTRICT",
+  "deferred": false
+ }
+]

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My tasks</title>
+<style>body{font:1rem system-ui;max-width:36rem;margin:4rem auto;padding:0 1rem;color:#20202c;background:#f8f8fc}form,li{display:flex;gap:1rem;margin:1rem 0}input[type=text]{flex:1;padding:.75rem}button{padding:.5rem 1rem;cursor:pointer}ul{padding:0;list-style:none}li span{flex:1}input:checked+span{text-decoration:line-through}small{color:#505060}</style>
+<h1>My tasks</h1><p>A small app, ready for the first preparation contract.</p><form><label for="task">New task</label><input id="task" type="text" maxlength="200" required><button>Add</button></form><ul aria-label="Tasks"></ul><small>Tasks stay in this browser. They are not shared or saved in a project database.</small><p role="status"></p>
+<script type="module">
+const storageKey='ssc-example-tasks-v1';let tasks=[];
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))tasks=saved.filter(t=>typeof t.text==='string'&&typeof t.done==='boolean').slice(0,100)}catch{}
+function render(){document.querySelector('ul').replaceChildren(...tasks.map((task,index)=>{const row=document.createElement('li'),check=document.createElement('input'),text=document.createElement('span'),remove=document.createElement('button');check.type='checkbox';check.checked=task.done;check.setAttribute('aria-label','Complete '+task.text);check.onchange=()=>{task.done=check.checked;save()};text.textContent=task.text;remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+task.text);remove.onclick=()=>{tasks.splice(index,1);save()};row.append(check,text,remove);return row}))}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(tasks));document.querySelector('[role=status]').textContent=''}catch{document.querySelector('[role=status]').textContent='Browser storage is unavailable. Changes will be lost when you close this page.'}render()}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();const field=document.querySelector('#task'),text=field.value.trim();if(text&&tasks.length<100){tasks.push({text,done:false});field.value='';save()}};render();
+</script></html>

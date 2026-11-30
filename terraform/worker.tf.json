@@ -1,0 +1,82 @@
+{
+  "//": "Die Worker-Lambda. Sie liegt in denselben Dual-Stack-Subnets wie die Plattform-Lambda und erreicht AWS über IPv6 (alle SDK-Clients nutzen useDualstackEndpoint). Terraform verwaltet die Funktion, nicht den Code: Den liefert scripts/deploy-worker.sh. Die Umgebungsvariablen unten gelten nur beim Anlegen. DATABASE_URL gehört nicht in Terraform, sie wird wie bei der Plattform-Lambda von Hand gesetzt.",
+  "data": {
+    "archive_file": {
+      "worker_bootstrap": {
+        "//": "Platzhalter-Code, damit die Funktion angelegt werden kann. Er wird durch scripts/deploy-worker.sh ersetzt.",
+        "type": "zip",
+        "output_path": "${path.module}/.worker-bootstrap.zip",
+        "source": [
+          {
+            "content": "export const handler = async () => ({ bootstrap: true })\n",
+            "filename": "backend/worker.mjs"
+          }
+        ]
+      }
+    }
+  },
+  "resource": {
+    "aws_cloudwatch_log_group": {
+      "release_worker": {
+        "name": "/aws/lambda/${var.worker_function_name}",
+        "retention_in_days": "${var.log_retention_days}"
+      }
+    },
+    "aws_lambda_function": {
+      "release_worker": {
+        "function_name": "${var.worker_function_name}",
+        "role": "${aws_iam_role.release_worker.arn}",
+        "runtime": "nodejs22.x",
+        "handler": "backend/worker.handler",
+        "architectures": [
+          "arm64"
+        ],
+        "memory_size": 512,
+        "timeout": "${var.worker_timeout_seconds}",
+        "filename": "${data.archive_file.worker_bootstrap.output_path}",
+        "source_code_hash": "${data.archive_file.worker_bootstrap.output_base64sha256}",
+        "vpc_config": {
+          "subnet_ids": "${[for az in local.azs : aws_subnet.lambda_dualstack[az].id]}",
+          "security_group_ids": "${var.lambda_security_group_ids}",
+          "ipv6_allowed_for_dual_stack": true
+        },
+        "environment": {
+          "variables": {
+            "SSC_AWS_REGION": "${var.aws_region}",
+            "SSC_RELEASE_SOURCE_BUCKET": "${var.release_source_bucket}",
+            "SSC_CODEBUILD_PROJECT": "${var.codebuild_project_name}",
+            "SSC_APP_BOUNDARY_ARN": "${aws_iam_policy.app_boundary.arn}",
+            "SSC_BUILD_BOUNDARY_ARN": "${aws_iam_policy.build_boundary.arn}",
+            "SSC_RELEASE_QUEUE_URL": "${aws_sqs_queue.release_jobs.url}",
+            "SSC_WORKER_LEASE_SECONDS": "${var.worker_timeout_seconds * 2}"
+          }
+        },
+        "depends_on": [
+          "aws_cloudwatch_log_group.release_worker",
+          "aws_iam_role_policy_attachment.worker",
+          "aws_iam_role_policy_attachment.worker_vpc"
+        ],
+        "lifecycle": {
+          "ignore_changes": [
+            "filename",
+            "source_code_hash",
+            "environment"
+          ]
+        }
+      }
+    },
+    "aws_lambda_event_source_mapping": {
+      "release_jobs": {
+        "event_source_arn": "${aws_sqs_queue.release_jobs.arn}",
+        "function_name": "${aws_lambda_function.release_worker.arn}",
+        "batch_size": 1,
+        "function_response_types": [
+          "ReportBatchItemFailures"
+        ],
+        "scaling_config": {
+          "maximum_concurrency": "${var.worker_max_concurrency}"
+        }
+      }
+    }
+  }
+}

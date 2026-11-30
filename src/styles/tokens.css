@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Small Software Cloud — Design-Tokens v1
+   Einzige Quelle für Farben, Abstände, Radien, Schriftgrößen, Schatten.
+   Dunkel ist Standard. Hell: data-theme="light" auf einem Elternelement.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  /* ---- Farbe: Flächen ---- */
+  --color-bg-page: #0e0f11;
+  --color-bg-surface: #15171a;      /* Karten, Seitenleiste in Drawer */
+  --color-bg-raised: #1c1f23;       /* Dialoge, Menüs, Tooltips */
+  --color-bg-sunken: #0a0b0d;       /* Code-Feld, Infobox */
+  --color-bg-hover: #1b1e22;        /* Hover für Zeilen, Menüeinträge, Ghost-Buttons */
+  --color-bg-input: #0e0f11;
+
+  /* ---- Farbe: Linien ---- */
+  --color-border: #2a2e34;          /* Karten, Tabellenzeilen */
+  --color-border-strong: #41464e;   /* Dialoge, Popover, sekundäre Buttons */
+  --color-border-control: #6a717b;  /* Eingabefelder (3:1 Kontrast) */
+
+  /* ---- Farbe: Text ---- */
+  --color-text: #eceef1;
+  --color-text-muted: #aab1ba;
+  --color-text-subtle: #8f96a0;
+
+  /* ---- Farbe: Akzent (aktive Navigation, Fokus, Auswahl) ---- */
+  --color-accent: #b3a7ff;
+  --color-accent-bg: rgba(179, 167, 255, 0.14);
+  --color-focus: #b3a7ff;
+
+  /* ---- Farbe: Primärbutton (hell auf dunkel) ---- */
+  --color-primary-bg: #eceef1;
+  --color-primary-bg-hover: #ffffff;
+  --color-primary-text: #0e0f11;
+
+  /* ---- Farbe: Status ---- */
+  --color-success: #6fdba7;
+  --color-success-bg: rgba(111, 219, 167, 0.12);
+  --color-warning: #f0c75e;
+  --color-warning-bg: rgba(240, 199, 94, 0.12);
+  --color-danger: #ff9189;
+  --color-danger-bg: rgba(255, 145, 137, 0.12);
+  --color-danger-border: rgba(255, 145, 137, 0.35);
+  --color-danger-solid: #c93c37;
+  --color-danger-solid-hover: #b43430;
+  --color-danger-solid-text: #ffffff;
+
+  /* ---- Farbe: Sonstiges ---- */
+  --color-scrim: rgba(5, 6, 8, 0.65);
+  --color-skeleton: #22252a;
+  --color-skeleton-shine: #2c3037;
+
+  /* ---- Farbe: Avatare (Fläche / Schrift) ---- */
+  --color-avatar-1-bg: #2b2a4a;  --color-avatar-1-fg: #cfc8ff;
+  --color-avatar-2-bg: #1f3a33;  --color-avatar-2-fg: #9fe6c5;
+  --color-avatar-3-bg: #46361a;  --color-avatar-3-fg: #f0d28b;
+  --color-avatar-4-bg: #432a2d;  --color-avatar-4-fg: #ffc1bc;
+  --color-avatar-5-bg: #1f3447;  --color-avatar-5-fg: #a8d4f5;
+
+  /* ---- Schatten ---- */
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --color-bg-page: #f4f5f7;
+  --color-bg-surface: #ffffff;
+  --color-bg-raised: #ffffff;
+  --color-bg-sunken: #eef0f2;
+  --color-bg-hover: #f1f3f5;
+  --color-bg-input: #ffffff;
+
+  --color-border: #dfe3e8;
+  --color-border-strong: #c5cbd3;
+  --color-border-control: #7b8490;
+
+  --color-text: #14171a;
+  --color-text-muted: #4a525c;
+  --color-text-subtle: #5b6470;
+
+  --color-accent: #5340d6;
+  --color-accent-bg: rgba(83, 64, 214, 0.1);
+  --color-focus: #5340d6;
+
+  --color-primary-bg: #14171a;
+  --color-primary-bg-hover: #2a2f35;
+  --color-primary-text: #ffffff;
+
+  --color-success: #136c43;
+  --color-success-bg: rgba(19, 108, 67, 0.1);
+  --color-warning: #8a5a00;
+  --color-warning-bg: rgba(138, 90, 0, 0.12);
+  --color-danger: #b42318;
+  --color-danger-bg: rgba(180, 35, 24, 0.08);
+  --color-danger-border: rgba(180, 35, 24, 0.3);
+  --color-danger-solid: #b42318;
+  --color-danger-solid-hover: #9a1d14;
+  --color-danger-solid-text: #ffffff;
+
+  --color-scrim: rgba(20, 23, 26, 0.45);
+  --color-skeleton: #e6e9ed;
+  --color-skeleton-shine: #f3f5f7;
+
+  --color-avatar-1-bg: #e8e5ff;  --color-avatar-1-fg: #3d2fb0;
+  --color-avatar-2-bg: #dcf3e8;  --color-avatar-2-fg: #14573a;
+  --color-avatar-3-bg: #fbefd0;  --color-avatar-3-fg: #6b4700;
+  --color-avatar-4-bg: #fde4e2;  --color-avatar-4-fg: #9c2a24;
+  --color-avatar-5-bg: #e0eefb;  --color-avatar-5-fg: #1c4f7d;
+
+  --shadow-popover: 0 8px 24px rgba(20, 23, 26, 0.14);
+  --shadow-dialog: 0 16px 48px rgba(20, 23, 26, 0.2);
+
+  color-scheme: light;
+}
+
+:root {
+  /* ---- Schrift ---- */
+  --font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 32px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-base: 1.5;
+
+  /* ---- Abstände (4er-Raster) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---- Radien ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* ---- Layout ---- */
+  --sidebar-width: 280px;
+  --sidebar-width-collapsed: 64px;
+  --content-max-width: 1200px;
+  --breakpoint-menu: 900px;
+  --control-height: 36px;
+  --control-height-lg: 44px;
+  --control-height-sm: 30px;
+
+  /* ---- Bewegung ---- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}

@@ -1,0 +1,2 @@
+/* Seitenrand zurücksetzen, wie im Entwurf. Alles Weitere steckt in tokens.css und components.css. */
+body { margin: 0; }

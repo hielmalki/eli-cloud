@@ -1,0 +1,104 @@
+{
+  "//": "Netzwerk ohne NAT: Die Lambda bekommt neue Dual-Stack-Subnets (IPv4 + IPv6) und geht ausgehend über ein Egress-Only Internet Gateway ins Netz. Das kostet nichts. Cognito ist über IPv6 erreichbar, SES über seinen Dual-Stack-Endpunkt, S3 über einen kostenlosen Gateway-Endpunkt. RDS erreicht die Lambda über die Route local. Ausgehendes IPv4 gibt es bewusst nicht. Das Kosten-Argument steht auf Seite 15 der Architekturzeichnung.",
+  "locals": {
+    "vpc_id": "${values(data.aws_subnet.lambda)[0].vpc_id}",
+    "azs": "${sort([for subnet in data.aws_subnet.lambda : subnet.availability_zone])}"
+  },
+  "data": {
+    "aws_subnet": {
+      "lambda": {
+        "//": "Liest die vorhandenen Lambda-Subnets, um daraus VPC und Availability Zone zu erhalten.",
+        "for_each": "${toset(var.lambda_subnet_ids)}",
+        "id": "${each.value}"
+      }
+    }
+  },
+  "resource": {
+    "aws_subnet": {
+      "lambda_dualstack": {
+        "//": "Neue private Subnets nur für die Lambda. Lambda verlangt für ausgehendes IPv6, dass jedes Subnet IPv4 und IPv6 hat.",
+        "for_each": "${zipmap(local.azs, var.lambda_subnet_cidrs)}",
+        "vpc_id": "${local.vpc_id}",
+        "availability_zone": "${each.key}",
+        "cidr_block": "${each.value}",
+        "ipv6_cidr_block": "${cidrsubnet(aws_vpc_ipv6_cidr_block_association.this.ipv6_cidr_block, 8, index(local.azs, each.key))}",
+        "assign_ipv6_address_on_creation": true,
+        "map_public_ip_on_launch": false,
+        "lifecycle": {
+          "precondition": {
+            "condition": "${length(var.lambda_subnet_cidrs) == length(local.azs)}",
+            "error_message": "lambda_subnet_cidrs braucht genau so viele Einträge wie lambda_subnet_ids."
+          }
+        },
+        "tags": {
+          "Name": "${var.name_prefix}-lambda-${each.key}"
+        }
+      }
+    },
+    "aws_route_table": {
+      "lambda_dualstack": {
+        "//": "Genau eine Route nach draußen: ::/0 über das Egress-Only Gateway. Bewusst keine Route für 0.0.0.0/0. Die Route local für RDS legt AWS selbst an.",
+        "vpc_id": "${local.vpc_id}",
+        "tags": {
+          "Name": "${var.name_prefix}-lambda-dualstack"
+        }
+      }
+    },
+    "aws_route_table_association": {
+      "lambda_dualstack": {
+        "for_each": "${aws_subnet.lambda_dualstack}",
+        "subnet_id": "${each.value.id}",
+        "route_table_id": "${aws_route_table.lambda_dualstack.id}"
+      }
+    },
+    "aws_route": {
+      "lambda_ipv6_egress": {
+        "route_table_id": "${aws_route_table.lambda_dualstack.id}",
+        "destination_ipv6_cidr_block": "::/0",
+        "egress_only_gateway_id": "${aws_egress_only_internet_gateway.this.id}"
+      }
+    },
+    "aws_vpc_ipv6_cidr_block_association": {
+      "this": {
+        "//": "Von Amazon vergebener IPv6-Block (/56) für das VPC. Kostenlos. Die bestehenden Subnets bleiben unverändert.",
+        "vpc_id": "${local.vpc_id}",
+        "assign_generated_ipv6_cidr_block": true
+      }
+    },
+    "aws_egress_only_internet_gateway": {
+      "this": {
+        "//": "Ausgang für IPv6. Keine Stundengebühr und keine Gebühr je GB. Von außen ist nichts erreichbar.",
+        "vpc_id": "${local.vpc_id}",
+        "tags": {
+          "Name": "${var.name_prefix}-eigw"
+        }
+      }
+    },
+    "aws_vpc_endpoint": {
+      "s3": {
+        "//": "Gateway-Endpunkt: S3 ist ohne IPv6 und ohne Kosten erreichbar. Er greift nur über die Route Table der neuen Subnets.",
+        "vpc_id": "${local.vpc_id}",
+        "service_name": "com.amazonaws.${var.aws_region}.s3",
+        "vpc_endpoint_type": "Gateway",
+        "route_table_ids": [
+          "${aws_route_table.lambda_dualstack.id}"
+        ],
+        "tags": {
+          "Name": "${var.name_prefix}-s3"
+        }
+      }
+    },
+    "aws_vpc_security_group_egress_rule": {
+      "lambda_ipv6_https": {
+        "//": "Die Standardregel einer Sicherheitsgruppe erlaubt ausgehend nur 0.0.0.0/0. Ohne diese Regel laufen alle IPv6-Aufrufe in ein Timeout.",
+        "for_each": "${toset(var.lambda_security_group_ids)}",
+        "security_group_id": "${each.value}",
+        "ip_protocol": "tcp",
+        "from_port": 443,
+        "to_port": 443,
+        "cidr_ipv6": "::/0",
+        "description": "HTTPS nach draussen ueber IPv6 (Cognito, SES)"
+      }
+    }
+  }
+}

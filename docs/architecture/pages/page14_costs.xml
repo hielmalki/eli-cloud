@@ -1,0 +1,74 @@
+<diagram id="cost-review-18" name="14 · Kostenkritik und Serverless-Alternative">
+    <mxGraphModel dx="3912" dy="1533" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="2200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#142238;strokeColor=#94a3b8;fontColor=#ffffff;fontSize=24;align=left;verticalAlign=top;spacing=18;" value="14 · Kostenkritik und Architektur mit niedrigen Leerlaufkosten&#10;Entscheidungsvorlage · 15.11.2026 · Vorschlag, keine Implementierung / kein Deployment" vertex="1">
+          <mxGeometry height="100" width="1720" x="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="verdict" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff3d6;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="URTEIL ZU SEITE 13&#10;Freigabe → Outbox → Worker, Digest und Versions-Rollback beibehalten. RDS und NAT sind gemeinsame Fixkosten, nicht Kosten je aktivem Nutzer. Auch ohne Traffic kosten Images, Daten, Backups und Logs Geld. 60 USD/Monat sind eine Nutzerannahme, kein geprüfter Frankfurt-Gesamtpreis." vertex="1">
+          <mxGeometry height="135" width="1720" x="40" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="upload" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dbeafe;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="1 · MCP / Owner&#10;ZIP nach S3, feste VersionId + Hash.&#10;Owner genehmigt Release." vertex="1">
+          <mxGeometry height="130" width="300" x="40" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffedd5;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="2 · API Gateway + Lambda&#10;Außerhalb eigener VPC&#10;Auth, Quoten, Freigabe" vertex="1">
+          <mxGeometry height="130" width="300" x="400" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ede9fe;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="3 · DynamoDB On-Demand&#10;Plattformstatus + Outbox atomar&#10;Streams → Dispatcher → SQS FIFO" vertex="1">
+          <mxGeometry height="130" width="420" x="760" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="worker" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffedd5;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="4 · Release-Worker Lambda&#10;Projekt-Lease + Generation-CAS&#10;Idempotente AWS-SDK-Schritte" vertex="1">
+          <mxGeometry height="130" width="520" x="1240" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="build" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dcfce7;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="5 · CodeBuild, nur bei Freigabe&#10;Build-Konto getrennt von Plattform&#10;Scope je Job; keine Deploy-Rechte&#10;Build-/Netz-/Zeitlimits" vertex="1">
+          <mxGeometry height="150" width="520" x="1240" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="ecr" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffedd5;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="6 · ECR → App-Lambda je Projekt&#10;Digest → Version → Healthcheck&#10;Alias-CAS, dann aktiv&#10;Eigene IAM-Rolle; keine VPC / NAT" vertex="1">
+          <mxGeometry height="150" width="520" x="640" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="access" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dbeafe;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="7 · Browser → Auth-Gateway&#10;Prüft Grant je Request&#10;IAM Invoke des aktiven Alias&#10;Keine öffentliche App-Function-URL" vertex="1">
+          <mxGeometry height="150" width="520" x="40" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="upload-api" edge="1" parent="1" source="upload" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#475569;" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api-db" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#475569;" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-worker" edge="1" parent="1" source="db" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#475569;" target="worker">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="worker-build" edge="1" parent="1" source="worker" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#475569;" target="build">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="build-ecr" edge="1" parent="1" source="build" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#475569;" target="ecr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="access-ecr" edge="1" parent="1" source="access" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#475569;" target="ecr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="data" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ede9fe;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="OPTIONALE APP-DATEN&#10;Ohne DB: keine DB-Ressource. Key/Value: eigene DynamoDB-Tabelle je App, Rechte nur auf deren ARN. Keine Plattformdaten zugänglich. SQL als bezahlte Zusatzoption: Aurora Serverless v2, min. 0 ACU + Data API (Engine/Region prüfen). Speicher bleibt kostenpflichtig; Resume-Latenz und SQL-Kompatibilität testen. Nicht pauschal RDS je App." vertex="1">
+          <mxGeometry height="210" width="840" x="40" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="safe" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e0f2fe;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="STABILITÄT &amp; ISOLATION&#10;FIFO serialisiert Nachrichten, nicht ganze asynchrone Releases: Lease + Versionsbedingung nötig. Doppelte/veraltete Events ignorieren. DLQ, Retry-Backoff, Reconcile nur offene Jobs mit Ablaufdatum. SQS FIFO hat keinen individuellen Message-Timer: Scheduler oder Workflow-Wait verwenden. Reservierte Parallelität begrenzen; keine Provisioned Concurrency." vertex="1">
+          <mxGeometry height="210" width="840" x="920" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="critique" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff3d6;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="KRITISCHE KORREKTUREN AN SEITE 13&#10;• Docker ohne Netz ist keine nachgewiesene Sicherheitsgrenze; Dependency-Installation braucht kontrollierten Netzwerkzugang. Privilegierter Builder und breite ECR-/S3-Rechte sind ein Mandantenrisiko. Plattform-Buildspec, projektgebundene Job-Rolle und separates Build-Konto; keine beliebigen privilegierten Builds ohne Sicherheitsprüfung.&#10;• ECR-Pull-Policy muss Lambda-Zugriff korrekt erlauben, nicht bloß der App-Rolle vertrauen. Permissions Boundary begrenzt Rechte, ersetzt aber keine präzise Rollen-Policy.&#10;• Namen allein machen Updates nicht idempotent. Build-Token, Zustandsübergänge und Drift-Abgleich nötig. Aktives + Rollback-Image vor Lifecycle-Löschung schützen.&#10;• Terraform gehört in CI; SDK ist sinnvoll, aber Terraform kann ebenfalls dynamische Infrastruktur verwalten. „Halber Apply braucht immer Menschen“ ist zu absolut." vertex="1">
+          <mxGeometry height="250" width="1720" x="40" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="cost" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dcfce7;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="KOSTENMODELL · USD/MONAT · REFERENZ US-EAST-1, NICHT FRANKFURT-ANGEBOT&#10;Ohne Free Tier, Credits, Steuern. 1 aktives Projekt: 20 Builds × 3 min × $0,005 = $0,30.&#10;100.000 App-Requests: 512 MB × 200 ms → 10.000 GB-s × $0,0000166667 + Requests = $0,187.&#10;Gateway ebenfalls 512 MB × 200 ms: $0,187; HTTP API: Modellansatz $1/M → $0,10.&#10;DynamoDB: 200.000 Reads × $0,125/M + 20.000 Writes × $0,625/M = $0,038.&#10;Annahmen: Reads ≤4 KB, Writes ≤1 KB; Transaktionen, Indizes und Retries zusätzlich.&#10;Images 1 GB × angesetzte $0,10/GB = $0,10. Kernsumme ≈ $0,91 pro aktivem Projekt.&#10;Zusatzbudget je Projekt: $1–3 für S3, DB-Speicher, Logs, Transfer, Queue/Worker; Planwert $2–4.&#10;Diese Reserve ist keine Tarifberechnung: große Responses, lange Laufzeiten und Builds dominieren schnell." vertex="1">
+          <mxGeometry height="270" width="1720" x="40" y="1270" as="geometry" />
+        </mxCell>
+        <mxCell id="scale" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dbeafe;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="SZENARIEN / RENTABILITÄT&#10;0 Projekte: keine App-Rechenkosten; Plattform, Domain, Auth, Monitoring und vorhandene Daten separat.&#10;100 ruhende Projekte × 1 GB Images ≈ $10/Monat allein ECR; Daten und Backups kommen hinzu.&#10;10 / 100 / 1.000 aktive Projekte: Modellbudget $20–40 / $200–400 / $2.000–4.000 + gemeinsame Kosten.&#10;RDS+NAT mit angenommenen $60 Fixkosten: $60 / $6 / $0,60 je Kunde bei 1 / 10 / 100 Zahlern.&#10;Beispielpreis $9 netto, variable Kosten $3: $6 Deckungsbeitrag; $60 Fixkosten ab 10 Zahlern gedeckt.&#10;Personal, Support, Zahlungsgebühren und Steuern fehlen: Infrastrukturdeckungsbeitrag ist kein Gewinn.&#10;Betrieb: bezahlte Build-Minuten, Speicher-/Traffic-Limits, Projektbudget und Sperren gegen Missbrauch." vertex="1">
+          <mxGeometry height="230" width="1720" x="40" y="1580" as="geometry" />
+        </mxCell>
+        <mxCell id="choice" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff3d6;strokeColor=#94a3b8;fontColor=#142238;fontSize=18;align=left;verticalAlign=top;spacing=18;" value="EMPFEHLUNG &amp; MIGRATION&#10;Ziel für neue günstige Apps: Lambda + DynamoDB außerhalb eigener VPC, keine NAT-Grundgebühr. Bestehende Plattform nutzt pg/PostgreSQL: DynamoDB ist ein Datenmodell- und Auth-/Transaktions-Umbau, kein Austausch der Connection-URL. Vor Migration Zugriffsmuster und Aufwand schätzen. Bei $3.000 Umbaukosten und maximal $60 Ersparnis dauert Amortisation mindestens 50 Monate. Für MVP kann vorhandenes RDS wirtschaftlicher bleiben; zuerst NAT-Abhängigkeiten trennen. Aurora 0 ACU + Data API ist SQL-Kompromiss, ebenfalls Adapterarbeit; Minutentakt-Abfragen können Auto-Pause verhindern. Keine kostenlose SQL-Flatrate versprechen." vertex="1">
+          <mxGeometry height="180" width="1720" x="40" y="1850" as="geometry" />
+        </mxCell>
+        <mxCell id="sources" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f1f5f9;strokeColor=#94a3b8;fontColor=#142238;fontSize=14;align=left;verticalAlign=top;spacing=18;" value="QUELLEN / PREISGRENZEN · Abruf 15.11.2026&#10;aws.amazon.com/{lambda,codebuild,vpc,dynamodb,api-gateway,ecr}/pricing/&#10;docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html&#10;docs.aws.amazon.com/lambda/latest/dg/images-create.html&#10;US-Referenzpreise dienen nachvollziehbarer Sensitivität. Vor Umsetzung Frankfurt-Konfiguration im AWS Calculator prüfen: DB-Klasse, HA, NAT-Anzahl, IPv4, Backups, Logs, Egress, Auth und Security-Scanning. Keine AWS-Rechnung eingesehen." vertex="1">
+          <mxGeometry height="110" width="1720" x="40" y="2070" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>

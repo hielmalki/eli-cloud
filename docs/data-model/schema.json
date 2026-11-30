@@ -1,0 +1,2097 @@
+{
+ "source": "database/migrations/*.sql",
+ "migrations": [
+  "001_platform",
+  "002_project_permissions",
+  "003_project_readiness",
+  "004_mcp_connections",
+  "005_mcp_connection_details",
+  "006_mcp_pairing_state",
+  "007_mcp_connection_keys",
+  "008_release_reviews",
+  "009_release_builds",
+  "010_release_images",
+  "011_lambda_deployments",
+  "012_platform_sessions",
+  "013_waitlist_signups",
+  "014_release_jobs"
+ ],
+ "tables": {
+  "schema_migrations": {
+   "columns": [
+    {
+     "name": "version",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "applied_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "primary_key": [
+    "version"
+   ],
+   "unique": [],
+   "checks": [],
+   "foreign_keys": [],
+   "indexes": []
+  },
+  "users": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "cognito_issuer",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "cognito_subject",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "display_name",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "platform_role",
+     "type": "text",
+     "nullable": false,
+     "default": "'user'"
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "nullable": false,
+     "default": "'active'"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "checks": [
+    {
+     "name": "users_role_check",
+     "expression": "platform_role IN ('user','platform_admin')"
+    },
+    {
+     "name": "users_status_check",
+     "expression": "status IN ('active','suspended')"
+    },
+    {
+     "name": "users_identity_check",
+     "expression": "btrim(cognito_issuer) <> '' AND btrim(cognito_subject) <> '' AND btrim(email) <> ''"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "name": "users_cognito_identity_unique",
+     "columns": [
+      "cognito_issuer",
+      "cognito_subject"
+     ],
+     "unique": true,
+     "where": null
+    }
+   ]
+  },
+  "projects": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "owner_user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_by_user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "access_status",
+     "type": "text",
+     "nullable": false,
+     "default": "'enabled'"
+    },
+    {
+     "name": "desired_runtime_state",
+     "type": "text",
+     "nullable": false,
+     "default": "'stopped'"
+    },
+    {
+     "name": "observed_runtime_state",
+     "type": "text",
+     "nullable": false,
+     "default": "'unknown'"
+    },
+    {
+     "name": "active_deployment_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "mcp_connected_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    {
+     "name": "projects_slug_key",
+     "columns": [
+      "slug"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "projects_access_check",
+     "expression": "access_status IN ('enabled','blocked','archived')"
+    },
+    {
+     "name": "projects_desired_check",
+     "expression": "desired_runtime_state IN ('running','stopped')"
+    },
+    {
+     "name": "projects_observed_check",
+     "expression": "observed_runtime_state IN ('unknown','provisioning','running','stopped','failed')"
+    },
+    {
+     "name": "projects_name_check",
+     "expression": "btrim(name) <> ''"
+    },
+    {
+     "name": "projects_slug_check",
+     "expression": "length(slug) BETWEEN 1 AND 63 AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "projects_creator_fk",
+     "columns": [
+      "created_by_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "projects_active_deployment_fk",
+     "columns": [
+      "id",
+      "active_deployment_id"
+     ],
+     "target": "deployments",
+     "target_columns": [
+      "project_id",
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "projects_owner_fk",
+     "columns": [
+      "owner_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "projects_workspace_idx",
+     "columns": [
+      "workspace_id",
+      "created_at",
+      "id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "projects_owner_idx",
+     "columns": [
+      "workspace_id",
+      "owner_user_id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "projects_creator_idx",
+     "columns": [
+      "created_by_user_id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "projects_deployment_idx",
+     "columns": [
+      "id",
+      "active_deployment_id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "projects_owner_created_idx",
+     "columns": [
+      "owner_user_id",
+      "created_at",
+      "id"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "project_grants": {
+   "columns": [
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "granted_by_user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "granted_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "revoked_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "revoked_by_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "project_id",
+    "user_id"
+   ],
+   "unique": [],
+   "checks": [
+    {
+     "name": "project_grants_revocation_check",
+     "expression": "(revoked_at IS NULL) = (revoked_by_user_id IS NULL)"
+    },
+    {
+     "name": "project_grants_time_check",
+     "expression": "revoked_at IS NULL OR revoked_at >= granted_at"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "grants_user_id_fk",
+     "columns": [
+      "user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "grants_granted_by_user_id_fk",
+     "columns": [
+      "granted_by_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "grants_revoked_by_user_id_fk",
+     "columns": [
+      "revoked_by_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "grants_project_fk",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "grants_user_idx",
+     "columns": [
+      "user_id",
+      "project_id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "grants_grantor_idx",
+     "columns": [
+      "granted_by_user_id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "grants_revoker_idx",
+     "columns": [
+      "revoked_by_user_id"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "audit_events": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "actor_type",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "actor_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "action",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "workspace_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "target_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "request_id",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "changes",
+     "type": "jsonb",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "checks": [
+    {
+     "name": "audit_events_actor_check",
+     "expression": "(actor_type='user' AND actor_user_id IS NOT NULL) OR (actor_type='system' AND actor_user_id IS NULL)"
+    },
+    {
+     "name": "audit_events_payload_check",
+     "expression": "jsonb_typeof(changes)='object'"
+    },
+    {
+     "name": "audit_events_action_check",
+     "expression": "btrim(action) <> '' AND btrim(request_id) <> ''"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "audit_actor_user_id_fk",
+     "columns": [
+      "actor_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "audit_target_user_id_fk",
+     "columns": [
+      "target_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "audit_workspace_id_fk",
+     "columns": [
+      "workspace_id"
+     ],
+     "target": "legacy_workspaces",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "audit_project_id_fk",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "audit_workspace_idx",
+     "columns": [
+      "workspace_id",
+      "created_at",
+      "id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "audit_project_idx",
+     "columns": [
+      "project_id",
+      "created_at",
+      "id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "audit_actor_idx",
+     "columns": [
+      "actor_user_id",
+      "created_at"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "audit_target_idx",
+     "columns": [
+      "target_user_id",
+      "created_at"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "deployments": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "version_number",
+     "type": "integer",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_by_user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "nullable": false,
+     "default": "'queued'"
+    },
+    {
+     "name": "source_object_key",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "source_object_version",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "image_digest",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "finished_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "release_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "lambda_version",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "rolled_back_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    {
+     "name": "deployments_project_version_key",
+     "columns": [
+      "project_id",
+      "version_number"
+     ]
+    },
+    {
+     "name": "deployments_project_id_key",
+     "columns": [
+      "project_id",
+      "id"
+     ]
+    },
+    {
+     "name": "deployments_release_id_key",
+     "columns": [
+      "release_id"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "deployments_version_check",
+     "expression": "version_number > 0"
+    },
+    {
+     "name": "deployments_source_check",
+     "expression": "btrim(source_object_key) <> '' AND btrim(source_object_version) <> ''"
+    },
+    {
+     "name": "deployments_time_check",
+     "expression": "finished_at IS NULL OR finished_at >= created_at"
+    },
+    {
+     "name": "deployments_result_check",
+     "expression": "status <> 'succeeded' OR (image_digest IS NOT NULL AND btrim(image_digest) <> '' AND finished_at IS NOT NULL)"
+    },
+    {
+     "name": "deployments_status_check",
+     "expression": "status IN ('queued', 'building', 'deploying', 'succeeded', 'failed', 'rolled_back')"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "deployments_project_fk",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "deployments_creator_fk",
+     "columns": [
+      "created_by_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "deployments_release_id_fkey",
+     "columns": [
+      "release_id"
+     ],
+     "target": "release_reviews",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "NO ACTION",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "deployments_creator_idx",
+     "columns": [
+      "created_by_user_id"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "project_operations": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "requested_by_user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "operation_type",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "nullable": false,
+     "default": "'pending'"
+    },
+    {
+     "name": "idempotency_key",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "attempt_count",
+     "type": "integer",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "next_attempt_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_error_code",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    {
+     "name": "project_operations_idempotency_key",
+     "columns": [
+      "idempotency_key"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "project_operations_type_check",
+     "expression": "operation_type='stop'"
+    },
+    {
+     "name": "project_operations_status_check",
+     "expression": "status IN ('pending','processing','succeeded','failed')"
+    },
+    {
+     "name": "project_operations_attempts_check",
+     "expression": "attempt_count >= 0"
+    },
+    {
+     "name": "project_operations_key_check",
+     "expression": "btrim(idempotency_key) <> ''"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "operations_project_fk",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "operations_requester_fk",
+     "columns": [
+      "requested_by_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "operations_project_idx",
+     "columns": [
+      "project_id",
+      "created_at"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "operations_requester_idx",
+     "columns": [
+      "requested_by_user_id"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "operations_pending_idx",
+     "columns": [
+      "status",
+      "next_attempt_at"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "legacy_project_workspaces": {
+   "columns": [
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "workspace_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "project_id"
+   ],
+   "unique": [],
+   "checks": [],
+   "foreign_keys": [],
+   "indexes": []
+  },
+  "legacy_workspaces": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "owner_user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "nullable": false,
+     "default": "'active'"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "checks": [
+    {
+     "name": "workspaces_status_check",
+     "expression": "status IN ('active','suspended')"
+    },
+    {
+     "name": "workspaces_name_check",
+     "expression": "btrim(name) <> ''"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "workspaces_owner_fk",
+     "columns": [
+      "owner_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "workspaces_owner_membership_fk",
+     "columns": [
+      "id",
+      "owner_user_id"
+     ],
+     "target": "legacy_workspace_memberships",
+     "target_columns": [
+      "workspace_id",
+      "user_id"
+     ],
+     "on_delete": "NO ACTION",
+     "deferred": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "workspaces_owner_idx",
+     "columns": [
+      "owner_user_id"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "legacy_workspace_memberships": {
+   "columns": [
+    {
+     "name": "workspace_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "role",
+     "type": "text",
+     "nullable": false,
+     "default": "'member'"
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "nullable": false,
+     "default": "'active'"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "primary_key": [
+    "workspace_id",
+    "user_id"
+   ],
+   "unique": [],
+   "checks": [
+    {
+     "name": "workspace_memberships_role_check",
+     "expression": "role IN ('admin','member')"
+    },
+    {
+     "name": "workspace_memberships_status_check",
+     "expression": "status IN ('active','removed')"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "memberships_workspace_fk",
+     "columns": [
+      "workspace_id"
+     ],
+     "target": "legacy_workspaces",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    },
+    {
+     "name": "memberships_user_fk",
+     "columns": [
+      "user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "memberships_user_idx",
+     "columns": [
+      "user_id",
+      "workspace_id"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "mcp_pairing_requests": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "poll_hash",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "approved_by",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "consumed_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "client_name",
+     "type": "text",
+     "nullable": false,
+     "default": "'Unknown client'"
+    },
+    {
+     "name": "rejected_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "connection_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    {
+     "name": "mcp_pairing_requests_poll_hash_key",
+     "columns": [
+      "poll_hash"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "mcp_pairing_requests_client_name_check",
+     "expression": "length(client_name) BETWEEN 1 AND 80"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "mcp_pairing_requests_project_id_fkey",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    },
+    {
+     "name": "mcp_pairing_requests_approved_by_fkey",
+     "columns": [
+      "approved_by"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    },
+    {
+     "name": "mcp_pairing_requests_connection_id_fkey",
+     "columns": [
+      "connection_id"
+     ],
+     "target": "mcp_connections",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "SET NULL",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mcp_pairing_requests_expires_at_idx",
+     "columns": [
+      "expires_at"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "mcp_connections": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "token_hash",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "revoked_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "client_name",
+     "type": "text",
+     "nullable": false,
+     "default": "'Unknown client'"
+    },
+    {
+     "name": "last_used_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "verified_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    {
+     "name": "mcp_connections_token_hash_key",
+     "columns": [
+      "token_hash"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "mcp_connections_client_name_check",
+     "expression": "length(client_name) BETWEEN 1 AND 80"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "mcp_connections_project_id_fkey",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    },
+    {
+     "name": "mcp_connections_user_id_fkey",
+     "columns": [
+      "user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mcp_connections_project_id_user_id_idx",
+     "columns": [
+      "project_id",
+      "user_id"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "mcp_connection_keys": {
+   "columns": [
+    {
+     "name": "token_hash",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "consumed_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "token_hash"
+   ],
+   "unique": [],
+   "checks": [],
+   "foreign_keys": [
+    {
+     "name": "mcp_connection_keys_project_id_fkey",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    },
+    {
+     "name": "mcp_connection_keys_user_id_fkey",
+     "columns": [
+      "user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mcp_connection_keys_project_id_idx",
+     "columns": [
+      "project_id"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "release_reviews": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "requested_by_user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "client_name",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "nullable": false,
+     "default": "'pending'"
+    },
+    {
+     "name": "manifest",
+     "type": "jsonb",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "source_sha256",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "source_bytes",
+     "type": "integer",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "file_count",
+     "type": "integer",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "local_archive",
+     "type": "bytea",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_object_key",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_object_version",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "decided_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "checks": [
+    {
+     "name": "release_reviews_status_check",
+     "expression": "status IN ('pending', 'approved', 'declined')"
+    },
+    {
+     "name": "release_reviews_source_sha256_check",
+     "expression": "source_sha256 ~ '^[a-f0-9]{64}$'"
+    },
+    {
+     "name": "release_reviews_source_bytes_check",
+     "expression": "source_bytes > 0"
+    },
+    {
+     "name": "release_reviews_file_count_check",
+     "expression": "file_count > 0"
+    },
+    {
+     "name": "release_reviews_check5",
+     "expression": " (local_archive IS NOT NULL AND source_object_key IS NULL AND source_object_version IS NULL) OR (local_archive IS NULL AND source_object_key IS NOT NULL AND source_object_version IS NOT NULL) "
+    },
+    {
+     "name": "release_reviews_check6",
+     "expression": "(status = 'pending') = (decided_at IS NULL)"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "release_reviews_project_id_fkey",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    },
+    {
+     "name": "release_reviews_requested_by_user_id_fkey",
+     "columns": [
+      "requested_by_user_id"
+     ],
+     "target": "users",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "NO ACTION",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "release_reviews_one_pending",
+     "columns": [
+      "project_id"
+     ],
+     "unique": true,
+     "where": "status = 'pending'"
+    },
+    {
+     "name": "release_reviews_history",
+     "columns": [
+      "project_id",
+      "created_at"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "release_builds": {
+   "columns": [
+    {
+     "name": "release_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "provider_id",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_bucket",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_key",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_version",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "started_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "image_uri",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "image_digest",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "release_id"
+   ],
+   "unique": [
+    {
+     "name": "release_builds_provider_id_key",
+     "columns": [
+      "provider_id"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "release_builds_status_check",
+     "expression": "status IN ('starting', 'building', 'succeeded', 'failed', 'unknown')"
+    },
+    {
+     "name": "release_builds_check2",
+     "expression": "status NOT IN ('building', 'succeeded') OR provider_id IS NOT NULL"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "release_builds_release_id_fkey",
+     "columns": [
+      "release_id"
+     ],
+     "target": "release_reviews",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    }
+   ],
+   "indexes": []
+  },
+  "platform_sessions": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "data",
+     "type": "jsonb",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "checks": [
+    {
+     "name": "platform_sessions_id_check",
+     "expression": "id ~ '^[a-f0-9]{64}$'"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "name": "platform_sessions_expiry_idx",
+     "columns": [
+      "expires_at"
+     ],
+     "unique": false,
+     "where": null
+    }
+   ]
+  },
+  "waitlist_signups": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "source",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "invited_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "checks": [
+    {
+     "name": "waitlist_signups_email_check",
+     "expression": "email = lower(email) AND length(email) <= 256"
+    },
+    {
+     "name": "waitlist_signups_source_check",
+     "expression": "source IN ('hero', 'footer')"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "name": "waitlist_signups_email_idx",
+     "columns": [
+      "email"
+     ],
+     "unique": true,
+     "where": null
+    },
+    {
+     "name": "waitlist_signups_pending_idx",
+     "columns": [
+      "created_at"
+     ],
+     "unique": false,
+     "where": "invited_at IS NULL"
+    }
+   ]
+  },
+  "release_jobs": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "release_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "step",
+     "type": "text",
+     "nullable": false,
+     "default": "'ensure_resources'"
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "nullable": false,
+     "default": "'queued'"
+    },
+    {
+     "name": "generation",
+     "type": "integer",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "attempt_count",
+     "type": "integer",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "next_attempt_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "lease_owner",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "lease_until",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "enqueued_at",
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_error",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    {
+     "name": "release_jobs_release_id_key",
+     "columns": [
+      "release_id"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "release_jobs_step_check",
+     "expression": "step IN ('ensure_resources', 'start_build', 'await_build', 'publish_version', 'activate_alias')"
+    },
+    {
+     "name": "release_jobs_status_check",
+     "expression": "status IN ('queued', 'running', 'done', 'failed', 'dead', 'superseded')"
+    },
+    {
+     "name": "release_jobs_check3",
+     "expression": "(lease_owner IS NULL) = (lease_until IS NULL)"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "name": "release_jobs_project_id_fkey",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    },
+    {
+     "name": "release_jobs_release_id_fkey",
+     "columns": [
+      "release_id"
+     ],
+     "target": "release_reviews",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "CASCADE",
+     "deferred": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "release_jobs_one_open",
+     "columns": [
+      "project_id"
+     ],
+     "unique": true,
+     "where": "status IN ('queued', 'running')"
+    },
+    {
+     "name": "release_jobs_due",
+     "columns": [
+      "status",
+      "next_attempt_at"
+     ],
+     "unique": false,
+     "where": null
+    },
+    {
+     "name": "release_jobs_unsent",
+     "columns": [
+      "created_at"
+     ],
+     "unique": false,
+     "where": "enqueued_at IS NULL AND status = 'queued'"
+    }
+   ]
+  },
+  "app_resources": {
+   "columns": [
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "execution_role_arn",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "build_role_arn",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "repository_uri",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "function_arn",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "log_group_name",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "primary_key": [
+    "project_id"
+   ],
+   "unique": [],
+   "checks": [],
+   "foreign_keys": [
+    {
+     "name": "app_resources_project_id_fkey",
+     "columns": [
+      "project_id"
+     ],
+     "target": "projects",
+     "target_columns": [
+      "id"
+     ],
+     "on_delete": "RESTRICT",
+     "deferred": false
+    }
+   ],
+   "indexes": []
+  }
+ }
+}

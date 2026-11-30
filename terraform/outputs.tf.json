@@ -1,0 +1,37 @@
+{
+  "//": "Werte, die du nach 'terraform apply' brauchst.",
+  "output": {
+    "api_endpoint": {
+      "description": "Basis-URL der HTTP API. Trage sie als Proxy-Ziel in vite.config.ts ein.",
+      "value": "${aws_apigatewayv2_api.this.api_endpoint}"
+    },
+    "api_id": {
+      "description": "ID der HTTP API.",
+      "value": "${aws_apigatewayv2_api.this.id}"
+    },
+    "lambda_subnet_ids": {
+      "description": "IDs der neuen Dual-Stack-Subnets. Mit scripts/set-lambda-network.sh in die Lambda eintragen.",
+      "value": "${[for az in local.azs : aws_subnet.lambda_dualstack[az].id]}"
+    },
+    "release_queue_url": {
+      "description": "Wert für SSC_RELEASE_QUEUE_URL an der Plattform-Lambda und am Worker.",
+      "value": "${aws_sqs_queue.release_jobs.url}"
+    },
+    "app_boundary_arn": {
+      "description": "Wert für SSC_APP_BOUNDARY_ARN.",
+      "value": "${aws_iam_policy.app_boundary.arn}"
+    },
+    "build_boundary_arn": {
+      "description": "Wert für SSC_BUILD_BOUNDARY_ARN.",
+      "value": "${aws_iam_policy.build_boundary.arn}"
+    },
+    "worker_function_name": {
+      "description": "Name der Worker-Lambda. Der Code kommt aus scripts/deploy-worker.sh.",
+      "value": "${aws_lambda_function.release_worker.function_name}"
+    },
+    "codebuild_project_name": {
+      "description": "Wert für SSC_CODEBUILD_PROJECT.",
+      "value": "${aws_codebuild_project.release_build.name}"
+    }
+  }
+}

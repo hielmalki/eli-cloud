@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A design concept for Small Software Cloud. Bring the small apps you build with AI to the people you built them for.">
+    <title>Small Software Cloud — Small apps, shared.</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body id="ssc-design">
+    <header class="site-header shell">
+      <a href="#" class="wordmark" aria-label="Small Software Cloud home"><span class="brand-mark" aria-hidden="true"></span><span>Small Software<br>Cloud</span></a>
+      <nav aria-label="Main navigation"><a href="#product">The product</a><a href="#possibilities">What’s possible</a><a href="#questions">Good to know</a></nav>
+      <a class="header-login" href="https://eli-cloud.app/sign-in">Sign in <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero shell">
+        <p class="eyebrow"><span class="tiny-mark" aria-hidden="true"></span> A home for the apps you build with AI</p>
+        <h1>Your app.<br><span>Your whole team.</span></h1>
+        <div class="hero-bottom">
+          <p>You made something useful.<br>Bring it online. Let the right people in.</p>
+          <div class="hero-actions"><div class="button-pair"><a class="button primary" href="https://eli-cloud.app/sign-in">Bring your app</a><a class="button secondary" href="#product" id="explore-demo">Try the demo</a></div><p class="action-note">Your own app needs an account. This demo doesn’t.</p></div>
+        </div>
+      </section>
+
+      <section class="demo-section shell" id="product" aria-labelledby="demo-heading">
+        <div class="demo-intro"><h2 id="demo-heading">This is what shared looks like.</h2><p>Try a small tool, then choose who can use it.</p></div>
+        <div class="demo-window">
+          <div class="window-top"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-address"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z"/></svg> launch-room.example</span><span class="sample-label">Interactive demo</span></div>
+          <div class="workspace">
+            <aside class="workspace-sidebar"><div class="workspace-brand"><span class="workspace-symbol">S</span><span>Studio workspace<small>Small tools. Real work.</small></span></div><p class="sidebar-label">YOUR APPS</p><button class="sidebar-item selected" data-preview="board"><span class="app-glyph orange">▦</span> Launch room</button><div class="sidebar-item muted"><span class="app-glyph olive">◷</span> Time off</div><div class="sidebar-item muted"><span class="app-glyph lilac-free">≋</span> Expense tracker</div><div class="sidebar-bottom"><span class="avatar owner">JD</span><span>Jamie Davis<small>Workspace owner</small></span></div></aside>
+            <div class="workspace-main">
+              <div class="app-toolbar"><div class="breadcrumb">Studio <span>/</span> Launch room</div><button class="share-button" id="open-share"><span class="avatar-stack" aria-hidden="true"><i>JD</i><i>AL</i></span> Share app</button></div>
+              <div class="board-panel" id="board-panel">
+                <div class="board-heading"><div><p class="eyebrow">A little tool for a big day</p><h3>Let’s get it out there.</h3><p>Our launch, without the loose ends.</p></div><span class="launch-date">NOV<br><strong>28</strong></span></div>
+                <div class="board-controls"><span class="view-selected">Launch checklist</span><span class="board-progress" aria-live="polite"><strong id="done-count">2</strong> of 6 ready</span></div>
+                <div class="task-board">
+                  <section class="task-column"><h4>Make it <span>2</span></h4><article class="task-card"><span class="task-tag design">Design</span><h5>Give the homepage its final polish</h5><p>A little less noise. A little more us.</p><div class="task-footer"><span class="avatar sage">AL</span><button class="task-toggle" aria-pressed="false" aria-label="Mark homepage polish ready">Mark ready</button></div></article><article class="task-card compact"><span class="task-tag content">Content</span><h5>Write the welcome email</h5><div class="task-footer"><span class="avatar peach">MK</span><button class="task-toggle" aria-pressed="false" aria-label="Mark welcome email ready">Mark ready</button></div></article></section>
+                  <section class="task-column"><h4>Check it <span>2</span></h4><article class="task-card"><span class="task-tag product">Product</span><h5>Try the first-run experience</h5><p>Fresh eyes. A brand-new account.</p><div class="task-footer"><span class="avatar owner">JD</span><button class="task-toggle" aria-pressed="false" aria-label="Mark first-run experience ready">Mark ready</button></div></article><article class="task-card compact"><span class="task-tag content">Content</span><h5>Check every link. Yes, every link.</h5><div class="task-footer"><span class="avatar sage">AL</span><button class="task-toggle" aria-pressed="false" aria-label="Mark link check ready">Mark ready</button></div></article></section>
+                  <section class="task-column ready-column"><h4>Ready to go <span>2</span></h4><article class="task-card completed"><span class="task-tag product">Product</span><h5>Make the team’s launch checklist</h5><div class="task-footer"><span class="avatar owner">JD</span><span class="ready-label">✓ Ready</span></div></article><article class="task-card completed compact"><span class="task-tag design">Design</span><h5>Find a name we all like</h5><div class="task-footer"><span class="avatar peach">MK</span><span class="ready-label">✓ Ready</span></div></article><div class="ready-note">Small wins count.</div></section>
+                </div>
+              </div>
+              <section id="share-panel" class="share-panel" hidden aria-labelledby="share-heading"><button class="back-button" id="back-to-app">Back to the app</button><p class="eyebrow">The right people, in the right place</p><h3 id="share-heading">Who’s in your launch room?</h3><p>The app is private. You choose who can open it.</p><div id="people-list" class="people-list"><div class="person"><span class="avatar owner">JD</span><span>Jamie Davis<small>jamie@studio.example</small></span><span class="person-role">Owner</span></div><div class="person"><span class="avatar sage">AL</span><span>Alex Lee<small>alex@studio.example</small></span><span class="person-role">Can open</span></div></div><form id="share-form"><label for="demo-email">Add someone to this demo</label><div class="invite-row"><input id="demo-email" type="email" placeholder="name@team.example" required maxlength="120"><button class="button primary" type="submit">Add person</button></div></form><p class="share-feedback" id="share-feedback" role="status"></p><p class="demo-disclaimer">Sample workspace only. No invitations are sent.</p></section>
+            </div>
+          </div>
+        </div>
+        <div class="demo-caption"><p><span class="caption-dot"></span> A sample app. A real feel for the product.</p><span>Try “Mark ready” or “Share app”. Changes stay in this page.</span></div>
+      </section>
+
+      <section class="features shell" id="possibilities" aria-labelledby="features-title">
+        <div class="section-intro"><p class="eyebrow">From your editor to everyone else</p><h2 id="features-title">Keep the idea small.<br>Let it go further.</h2><p>A home for your team’s little problem-solvers.<br>From the first connection to the shared link.</p></div>
+        <div class="feature-grid">
+          <article class="feature connect-tile"><div class="tile-copy"><span class="eyebrow">Connect</span><h3>Keep your favourite<br>coding companion.</h3><p>Bring the tools you build with Claude Code or Codex.</p></div><div class="connection-art" aria-label="Illustration of connecting an AI coding tool"><div class="editor-bar"><span class="terminal-symbol">&gt;_</span> Your coding tool<span class="editor-light"></span></div><div class="terminal-content"><p class="terminal-comment">A good place to pick up where you left off.</p><p><span class="terminal-prompt">›</span> Share this project with my team.</p><div class="terminal-response"><span class="brand-mark small"></span><div>Small Software Cloud<small>Your project has a place to go.</small></div></div><span class="terminal-cursor" aria-hidden="true"></span></div></div><p class="art-caption">Illustrative connection flow</p></article>
+          <article class="feature publish-tile"><div class="tile-copy"><span class="eyebrow">Publish</span><h3>A little app.<br>Its own front door.</h3><p>Give your project a place your team can open.</p></div><div class="publish-art"><div class="app-stamp"><span aria-hidden="true">▦</span><strong>Launch room</strong><small>Your team’s launch, together.</small></div><div class="link-slip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 2 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/></svg><span>launch-room.example</span><span class="live-label">Live</span></div><div class="publish-footnote"><span>Built with your AI tool</span><span>Shared with your people</span></div></div></article>
+          <article class="feature access-tile"><div class="tile-copy"><span class="eyebrow">Share</span><h3>Your app.<br>Your guest list.</h3><p>Choose the people who can open your project.</p></div><div class="access-art"><div class="access-orbit"><span class="orbit-person orbit-one">JD</span><span class="orbit-person orbit-two">AL</span><span class="orbit-person orbit-three">MK</span><div class="access-center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z"/></svg><strong>Launch room</strong><small>Only the people you choose</small></div></div></div></article>
+          <article class="feature workspace-tile"><div class="tile-copy"><span class="eyebrow">Together</span><h3>Less “where’s that link?”<br>More getting on with it.</h3><p>A shared home for the small tools your team uses.</p></div><div class="mini-apps"><div class="mini-app mini-expenses"><span class="mini-app-label">Expense tracker</span><div class="expense-amount">$248<span>.00</span></div><small>Team expenses this month</small><div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="mini-app mini-time"><span class="mini-app-label">Time off</span><strong>A little<br>breathing room.</strong><div class="mini-calendar" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><b>24</b><b>25</b><b>26</b><b>27</b><b>28</b></div></div></div><p class="art-caption">Example team tools</p></article>
+        </div>
+      </section>
+
+      <section class="questions shell" id="questions" aria-labelledby="questions-title"><div><p class="eyebrow">A few things worth knowing</p><h2 id="questions-title">Small steps.<br>Clear expectations.</h2></div><div class="question-list"><details open><summary>Do I build my app here?</summary><p>Build with your AI coding tool, then bring your project to Small Software Cloud to publish and share it.</p></details><details><summary>Can I explore without an account?</summary><p>Yes. Try the sample workspace above. To bring your own project, you’ll need an account.</p></details><details><summary>What does the demo do?</summary><p>You can mark sample tasks ready and add people to a simulated access list. It doesn’t publish an app, send emails or save your changes.</p></details><details><summary>Where can I find pricing?</summary><p>Pricing is still being defined. This design preview doesn’t offer a paid plan or take payments.</p></details></div></section>
+
+      <section class="closing"><div class="shell closing-inner"><span class="closing-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="eyebrow">You’ve already made the useful thing.</p><h2>Give it a life<br>beyond your laptop.</h2><a class="button dark" href="https://eli-cloud.app/sign-in">Bring your app</a><p class="closing-note">Built by you. Ready for your people.</p></div></section>
+    </main>
+    <footer class="shell footer"><div><a class="wordmark" href="#"><span class="brand-mark" aria-hidden="true"></span><span>Small Software<br>Cloud</span></a><p>Small apps, shared.</p></div><div class="footer-links"><a href="#product">Try the demo</a><a href="https://eli-cloud.app/sign-in">Sign in</a><span>Design concept · November 2026</span></div></footer>
+  </body>
+</html>

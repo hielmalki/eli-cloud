@@ -1,0 +1,15 @@
+{
+  "//": "AWS-Provider. Zugangsdaten kommen aus dem AWS-CLI-Profil (Variable aws_profile), nie aus dieser Datei.",
+  "provider": {
+    "aws": {
+      "region": "${var.aws_region}",
+      "default_tags": {
+        "tags": {
+          "Project": "small-software-cloud",
+          "ManagedBy": "terraform"
+        }
+      },
+      "profile": "${var.aws_profile}"
+    }
+  }
+}

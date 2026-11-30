@@ -1,0 +1,103 @@
+{
+  "//": "Eingabewerte. Pflichtwerte ohne default stehen in terraform.tfvars.json (Vorlage: terraform.tfvars.example.json).",
+  "variable": {
+    "aws_region": {
+      "description": "Region, in der Lambda, VPC und API Gateway liegen.",
+      "type": "string",
+      "default": "eu-central-1"
+    },
+    "name_prefix": {
+      "description": "Präfix für die Namen aller neu angelegten Ressourcen.",
+      "type": "string",
+      "default": "ssc-platform"
+    },
+    "lambda_function_name": {
+      "description": "Name der bestehenden Lambda-Funktion. Der Code wird weiterhin über das AWS Toolkit hochgeladen, Terraform legt die Funktion nicht an.",
+      "type": "string",
+      "default": "ssc-platform-backend"
+    },
+    "lambda_subnet_ids": {
+      "description": "Die Subnets, in denen die Lambda läuft (VpcConfig der Funktion). Terraform liest daraus das VPC und die Availability Zones. Die Dual-Stack-Subnets (siehe lambda_subnet_cidrs) entstehen in denselben Zonen.",
+      "type": "list(string)"
+    },
+    "lambda_subnet_cidrs": {
+      "description": "Drei freie IPv4-Blöcke (je ein /24) innerhalb des VPC für die neuen Dual-Stack-Subnets, in der Reihenfolge der sortierten Availability Zones. Im Default-VPC (172.31.0.0/16) belegen die Standard-Subnets 172.31.0.0/20 bis 172.31.32.0/20, z. B. 172.31.101.0/24 bis 172.31.103.0/24 sind frei.",
+      "type": "list(string)"
+    },
+    "lambda_security_group_ids": {
+      "description": "Sicherheitsgruppen der Lambda. Terraform ergänzt dort ausgehend TCP 443 nach ::/0, denn die Standardregel erlaubt nur IPv4.",
+      "type": "list(string)"
+    },
+    "cors_allowed_origins": {
+      "description": "Browser-Origins, die die API mit Cookies aufrufen dürfen. Bei Credentials ist kein Wildcard erlaubt.",
+      "type": "list(string)",
+      "default": [
+        "https://localhost:5173"
+      ]
+    },
+    "throttling_rate_limit": {
+      "description": "Anfragen pro Sekunde, die API Gateway im Mittel durchlässt (Schutz für Lambda und Datenbank).",
+      "type": "number",
+      "default": 50
+    },
+    "throttling_burst_limit": {
+      "description": "Kurzzeitige Spitze oberhalb der Rate.",
+      "type": "number",
+      "default": 100
+    },
+    "log_retention_days": {
+      "description": "Aufbewahrungsdauer der API-Gateway-Zugriffslogs in CloudWatch.",
+      "type": "number",
+      "default": 30
+    },
+    "aws_profile": {
+      "description": "Name des AWS-CLI-Profils (~/.aws/credentials bzw. aws login) für Terraform.",
+      "type": "string",
+      "default": "ssc-terraform"
+    },
+    "release_source_bucket": {
+      "description": "Der versionierte S3-Bucket mit den hochgeladenen Release-ZIPs (SSC_RELEASE_SOURCE_BUCKET). Die Rechte der Build-Rollen sind auf Pfade darin beschränkt.",
+      "type": "string"
+    },
+    "codebuild_project_name": {
+      "description": "Name des geteilten CodeBuild-Projekts. Jeder Build läuft darin mit der Build-Rolle des jeweiligen Projekts.",
+      "type": "string",
+      "default": "ssc-release-build"
+    },
+    "codebuild_concurrent_builds": {
+      "description": "Wie viele Builds gleichzeitig laufen dürfen. Begrenzt die Kosten und den Schaden durch Missbrauch.",
+      "type": "number",
+      "default": 2
+    },
+    "worker_function_name": {
+      "description": "Name der Lambda, die Releases veröffentlicht. Sie ist bewusst nicht das öffentliche Backend: Nur sie darf Rollen, Repositories und Funktionen anlegen.",
+      "type": "string",
+      "default": "ssc-release-worker"
+    },
+    "worker_timeout_seconds": {
+      "description": "Zeitlimit des Workers je Nachricht. Die Sichtbarkeitsfrist der Queue ist ein Mehrfaches davon (AWS empfiehlt mindestens das Sechsfache).",
+      "type": "number",
+      "default": 120
+    },
+    "worker_max_concurrency": {
+      "description": "Wie viele Nachrichten der Worker gleichzeitig verarbeitet. Jede Instanz hält bis zu zwei Datenbankverbindungen, RDS ist klein.",
+      "type": "number",
+      "default": 2
+    },
+    "reconcile_rate": {
+      "description": "Wie oft der Abgleich offener Aufträge läuft (EventBridge-Zeitplan).",
+      "type": "string",
+      "default": "rate(1 minute)"
+    },
+    "platform_lambda_role_name": {
+      "description": "Name der Ausführungsrolle der Plattform-Lambda. Gesetzt, hängt Terraform ihr die Rechte an, die sie für das Einreihen, den Build-Status und die Rücknahme braucht. Leer lassen, um das von Hand zu tun.",
+      "type": "string",
+      "default": ""
+    },
+    "alarm_topic_arn": {
+      "description": "SNS-Thema, das bei Alarmen benachrichtigt wird (Dead-Letter-Queue nicht leer, Worker-Fehler). Leer: Alarme werden nur angezeigt.",
+      "type": "string",
+      "default": ""
+    }
+  }
+}

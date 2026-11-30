@@ -1,0 +1,33 @@
+{
+  "serverInstructions": "This is the eli Cloud MCP server. You act for the signed-in user.\nRespect all approval prompts from the client.\n\nProjects hold one app each. The file .eli-cloud.json in an app folder names its project. Without it, call project_list and use the matching project, or create one with project_create when the user wants a new one. Ask if it is unclear which project is meant.\nThe platform takes the app as it is and detects the framework itself. Do not add platform-specific files or configuration.\n\n{{uploadNotice}}",
+  "uploadNotice": {
+    "available": "When the user asks to deploy or publish the app, call the deploy tool with the project id and run the command it returns with the app folder. The upload becomes a preview: only the owner publishes it, on the project page. If the app only needs the files its build writes to a folder (its server does nothing but serve them), add --static <folder>. Report the command's output in plain language. Do not poll for the status.",
+    "unavailable": "Release upload is not available on this platform right now. Keep all preparation local."
+  },
+  "prompts": [
+    {
+      "name": "prepare_app",
+      "title": "Prepare an app for eli Cloud",
+      "description": "Check an app locally before publishing it: build and tests.",
+      "availability": "always",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Respect all approval prompts from the client.\n\n1. Call project_get_requirements and check the app against it.\n2. Run the appropriate local build and functional tests. Report which checks passed and any remaining issues or checks that could not run.\n3. Keep preparation local. Do not upload or publish anything unless the user asks."
+        }
+      ]
+    },
+    {
+      "name": "submit_release",
+      "title": "Publish the app",
+      "description": "Publish the app to its eli Cloud project. The owner publishes the preview on the project page.",
+      "availability": "uploads",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Deploy this app to eli Cloud: find its project (.eli-cloud.json or project_list, create one if none exists), call the deploy tool, run the returned command with the app folder and report the output."
+        }
+      ]
+    }
+  ]
+}

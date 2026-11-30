@@ -1,0 +1,46 @@
+{
+  "contractVersion": "1",
+  "availability": {
+    "localValidation": true,
+    "upload": false,
+    "publishing": false,
+    "appHosting": false
+  },
+  "runtime": {
+    "detection": "The platform detects the framework itself (Vite/React, Next.js, Node, Python, Go and others) and builds the app as it is. Static files and Node servers without a build are published without a container build.",
+    "port": 8080,
+    "portEnvironmentVariable": "PORT",
+    "protocol": "HTTP",
+    "readiness": "GET / must answer with a status below 500.",
+    "constraints": [
+      "Serve the UI and API from the same process and origin.",
+      "Do not depend on process memory or the local filesystem for durable shared data.",
+      "No background jobs, WebSockets or long-running requests.",
+      "Handle SIGTERM and stop accepting requests cleanly."
+    ]
+  },
+  "build": {
+    "workingDirectory": "repository root",
+    "execution": "The build runs in an isolated environment, never in the platform process."
+  },
+  "resources": {
+    "files": {
+      "available": false,
+      "requiredValue": false
+    },
+    "postgres": {
+      "available": false,
+      "requiredValue": false
+    },
+    "secrets": {
+      "available": false,
+      "allowedNames": []
+    }
+  },
+  "security": [
+    "No credentials, connection prompts, .env files or database backups in source uploads.",
+    "Project IDs, user identities, roles and resource permissions are assigned by the platform."
+  ],
+  "example": "examples/task-list",
+  "nextStep": "Ask the user to publish. The platform builds the uploaded folder as it is."
+}

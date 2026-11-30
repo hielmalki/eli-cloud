@@ -1,0 +1,54 @@
+{
+  "//": "Eine FIFO-Queue für Release-Aufträge, dazu die Dead-Letter-Queue. MessageGroupId ist die Projekt-ID: FIFO ordnet die Nachrichten eines Projekts. Ein ganzes Release besteht aber aus mehreren Schritten und Ereignissen. Deshalb gibt es zusätzlich Lease und Generationsnummer in der Datenbank (backend/releaseJobs.mjs).",
+  "resource": {
+    "aws_sqs_queue": {
+      "release_jobs_dlq": {
+        "name": "ssc-release-jobs-dlq.fifo",
+        "fifo_queue": true,
+        "message_retention_seconds": 1209600
+      },
+      "release_jobs": {
+        "name": "ssc-release-jobs.fifo",
+        "fifo_queue": true,
+        "content_based_deduplication": false,
+        "visibility_timeout_seconds": "${var.worker_timeout_seconds * 6}",
+        "message_retention_seconds": 345600,
+        "redrive_policy": "${jsonencode({ deadLetterTargetArn = aws_sqs_queue.release_jobs_dlq.arn, maxReceiveCount = 5 })}"
+      }
+    },
+    "aws_cloudwatch_metric_alarm": {
+      "dead_letter": {
+        "alarm_name": "ssc-release-jobs-dead-letter",
+        "alarm_description": "Ein Release-Auftrag ist nach fünf Versuchen gescheitert und liegt in der Dead-Letter-Queue.",
+        "namespace": "AWS/SQS",
+        "metric_name": "ApproximateNumberOfMessagesVisible",
+        "dimensions": {
+          "QueueName": "${aws_sqs_queue.release_jobs_dlq.name}"
+        },
+        "statistic": "Maximum",
+        "period": 300,
+        "evaluation_periods": 1,
+        "threshold": 0,
+        "comparison_operator": "GreaterThanThreshold",
+        "treat_missing_data": "notBreaching",
+        "alarm_actions": "${var.alarm_topic_arn == \"\" ? [] : [var.alarm_topic_arn]}"
+      },
+      "worker_errors": {
+        "alarm_name": "ssc-release-worker-errors",
+        "alarm_description": "Der Release-Worker ist mit einem Fehler beendet worden.",
+        "namespace": "AWS/Lambda",
+        "metric_name": "Errors",
+        "dimensions": {
+          "FunctionName": "${aws_lambda_function.release_worker.function_name}"
+        },
+        "statistic": "Sum",
+        "period": 300,
+        "evaluation_periods": 1,
+        "threshold": 0,
+        "comparison_operator": "GreaterThanThreshold",
+        "treat_missing_data": "notBreaching",
+        "alarm_actions": "${var.alarm_topic_arn == \"\" ? [] : [var.alarm_topic_arn]}"
+      }
+    }
+  }
+}

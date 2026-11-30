@@ -1,0 +1,12 @@
+# Terraform-Zustand und Provider-Downloads enthalten Ressourcen-IDs und teils Secrets.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+terraform.tfvars.json
+*.auto.tfvars.json
+# Gespeicherter Plan enthält Ressourcen-Details.
+tfplan
+
+# Platzhalter-Code der Worker-Lambda, wird von Terraform erzeugt.
+.worker-bootstrap.zip

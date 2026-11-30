@@ -1,0 +1,17 @@
+{
+  "name": "small-software-cloud",
+  "main": "workers/entry.js",
+  "compatibility_date": "2026-09-01",
+  "vars": {
+    "API_ORIGIN": "https://api.example.com",
+    "APP_DOMAIN": "apps.example.net",
+    "PLATFORM_ORIGIN": "https://example.com",
+    "MCP_HOSTNAMES": "mcp.example.com"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  }
+}

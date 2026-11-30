@@ -1,0 +1,134 @@
+/* Auth uses the approved public palette while retaining the existing form components. */
+.ssc.eli-landing.eli-auth-dialog {
+  box-sizing: border-box;
+  --color-bg-surface: var(--landing-paper);
+  --color-bg-input: var(--landing-white);
+  --color-text: var(--landing-ink);
+  --color-text-muted: var(--landing-muted);
+  --color-text-subtle: var(--landing-muted);
+  --color-border: var(--landing-line);
+  --color-border-control: var(--landing-control-border);
+  --color-accent: var(--landing-focus);
+  --color-focus: var(--landing-focus);
+  --color-primary-bg: var(--landing-accent);
+  --color-primary-bg-hover: var(--landing-accent-hover);
+  --color-primary-text: var(--landing-accent-ink);
+  width: min(28rem, calc(100% - 2rem));
+  max-width: none;
+  min-height: 0;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 2.5rem 2rem 2rem;
+  border: 0.0625rem solid var(--landing-line);
+  border-radius: 1rem;
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+  box-shadow: 0 1rem 3rem var(--landing-frame-shadow);
+  gap: 1.25rem;
+
+  &:not([open]) {
+    display: none;
+  }
+  &::backdrop {
+    background: color-mix(in srgb, var(--landing-paper) 72%, transparent);
+    backdrop-filter: blur(0.125rem);
+  }
+  .auth-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .brand-mark {
+    width: 1.4375rem;
+    height: 1.625rem;
+    background: var(--landing-accent);
+    border-radius: 0.1875rem 0.1875rem 0.625rem 0.1875rem;
+  }
+  .auth-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--landing-muted);
+  }
+  .auth-close:hover {
+    background: var(--landing-stone);
+    color: var(--landing-ink);
+  }
+  .auth-title {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    text-align: center;
+    margin: 0;
+  }
+  .auth-title + .help {
+    text-align: center;
+  }
+  .help {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  .input {
+    font-size: 1rem;
+    border-radius: 0.5rem;
+    min-width: 0;
+  }
+  .btn-primary {
+    background: var(--landing-accent);
+    color: var(--landing-accent-ink);
+    border-color: transparent;
+    border-radius: 0.5rem;
+  }
+  .btn-primary:hover {
+    background: var(--landing-accent-hover);
+  }
+  .label, .link-btn, .back-link {
+    font-size: 0.875rem;
+  }
+  .link-btn {
+    color: var(--landing-focus);
+  }
+  .error-text {
+    color: var(--landing-focus);
+  }
+  .authenticator-qr {
+    display: block;
+    width: 16rem;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+  .authenticator-key {
+    overflow-wrap: anywhere;
+  }
+  .toast-wrap {
+    position: static;
+  }
+  .toast {
+    background: var(--landing-white);
+    color: var(--landing-ink);
+    border-color: var(--landing-line);
+    white-space: normal;
+  }
+  @media (max-width: 25rem) {
+    padding-inline: 1.25rem;
+    .row-between {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+  }
+}

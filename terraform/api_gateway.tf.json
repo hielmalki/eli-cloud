@@ -1,0 +1,78 @@
+{
+  "//": "HTTP API (API Gateway v2, nicht REST). Eine Catch-all-Route leitet jeden Aufruf unter /api an die Lambda; Express übernimmt Routing, Sitzungen und Berechtigungen. Es gibt keinen JWT-Authorizer, weil die Anmeldung über Session-Cookies läuft.",
+  "data": {
+    "aws_lambda_function": {
+      "backend": {
+        "//": "Die Funktion existiert bereits und wird über das AWS Toolkit deployt.",
+        "function_name": "${var.lambda_function_name}"
+      }
+    }
+  },
+  "resource": {
+    "aws_cloudwatch_log_group": {
+      "api_access": {
+        "name": "/aws/apigateway/${var.name_prefix}-api",
+        "retention_in_days": "${var.log_retention_days}"
+      }
+    },
+    "aws_apigatewayv2_api": {
+      "this": {
+        "name": "${var.name_prefix}-api",
+        "protocol_type": "HTTP",
+        "cors_configuration": {
+          "allow_origins": "${var.cors_allowed_origins}",
+          "allow_methods": ["GET", "POST", "PATCH", "OPTIONS"],
+          "allow_headers": ["content-type", "x-csrf-token", "idempotency-key"],
+          "allow_credentials": true,
+          "max_age": 3600
+        }
+      }
+    },
+    "aws_apigatewayv2_integration": {
+      "lambda": {
+        "//": "Proxy-Integration mit Payload-Format 2.0, wie es backend/lambda.mjs erwartet. 30000 ms ist das Maximum von HTTP APIs; das Lambda-Timeout (15 s) greift früher.",
+        "api_id": "${aws_apigatewayv2_api.this.id}",
+        "integration_type": "AWS_PROXY",
+        "integration_method": "POST",
+        "integration_uri": "${data.aws_lambda_function.backend.invoke_arn}",
+        "payload_format_version": "2.0",
+        "timeout_milliseconds": 30000
+      }
+    },
+    "aws_apigatewayv2_route": {
+      "api": {
+        "//": "Deckt alle Methoden und Pfade unter /api ab, auch sign-out, forgot-password und /api/platform/*.",
+        "api_id": "${aws_apigatewayv2_api.this.id}",
+        "route_key": "ANY /api/{proxy+}",
+        "target": "integrations/${aws_apigatewayv2_integration.lambda.id}",
+        "authorization_type": "NONE"
+      }
+    },
+    "aws_apigatewayv2_stage": {
+      "default": {
+        "//": "Die Stage $default liefert die URL ohne Stage-Präfix (https://<id>.execute-api.<region>.amazonaws.com/api/...) und deployt Änderungen automatisch.",
+        "api_id": "${aws_apigatewayv2_api.this.id}",
+        "name": "$default",
+        "auto_deploy": true,
+        "default_route_settings": {
+          "throttling_rate_limit": "${var.throttling_rate_limit}",
+          "throttling_burst_limit": "${var.throttling_burst_limit}"
+        },
+        "access_log_settings": {
+          "destination_arn": "${aws_cloudwatch_log_group.api_access.arn}",
+          "format": "{\"requestId\":\"$context.requestId\",\"ip\":\"$context.identity.sourceIp\",\"requestTime\":\"$context.requestTime\",\"httpMethod\":\"$context.httpMethod\",\"path\":\"$context.path\",\"status\":\"$context.status\",\"integrationError\":\"$context.integrationErrorMessage\",\"responseLatency\":\"$context.responseLatency\"}"
+        }
+      }
+    },
+    "aws_lambda_permission": {
+      "api_gateway": {
+        "//": "Erlaubt genau dieser API, die Lambda aufzurufen. Ohne diese Ressourcen-Policy antwortet API Gateway mit 500.",
+        "statement_id": "AllowInvokeFromHttpApi-${var.name_prefix}",
+        "action": "lambda:InvokeFunction",
+        "function_name": "${data.aws_lambda_function.backend.function_name}",
+        "principal": "apigateway.amazonaws.com",
+        "source_arn": "${aws_apigatewayv2_api.this.execution_arn}/*/*"
+      }
+    }
+  }
+}

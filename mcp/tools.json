@@ -1,0 +1,37 @@
+[
+  {
+    "name": "account_get_status",
+    "description": "Show which eli Cloud account this tool is signed in with.",
+    "availability": "always"
+  },
+  {
+    "name": "project_list",
+    "description": "List the signed-in user's own projects with their id, state and project page.",
+    "availability": "always"
+  },
+  {
+    "name": "project_create",
+    "description": "Create a new, private project. Use it when the user asks for a new project, or when an app has no project yet. Check project_list first so you do not create a duplicate.",
+    "availability": "always"
+  },
+  {
+    "name": "project_get_status",
+    "description": "Read the state of one of the user's projects.",
+    "availability": "always"
+  },
+  {
+    "name": "project_get_requirements",
+    "description": "Read the versioned app preparation contract and current capability limits.",
+    "availability": "always"
+  },
+  {
+    "name": "deploy",
+    "description": "Deploy (publish, ship) an app to a project on eli Cloud. Use it when the user asks to deploy or publish, and only then. Take the projectId from .eli-cloud.json in the app folder, or from project_list. Returns one shell command that uploads the app as a preview; the owner publishes it on the project page.",
+    "availability": "uploads"
+  },
+  {
+    "name": "release_get_status",
+    "description": "Read a project's current release: build and deployment, plus a plain-text next step. Only reads. Call it once to report the state; the project page shows the progress, so do not poll.",
+    "availability": "uploads"
+  }
+]

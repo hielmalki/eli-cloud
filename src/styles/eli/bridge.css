@@ -1,0 +1,76 @@
+/* Brücke zwischen den bisherigen Bausteinen (.btn, .input, .badge …) und dem eli-Design.
+   Die Bausteine lesen --color-*, hier zeigen diese Namen auf die eli-Farben. */
+.eli.eli-app {
+  --color-bg-page: var(--shell);
+  --color-bg-surface: var(--white);
+  --color-bg-raised: var(--paper);
+  --color-bg-sunken: var(--stone);
+  --color-bg-hover: var(--stone);
+  --color-bg-input: var(--white);
+  --color-border: var(--line);
+  --color-border-strong: var(--control-border);
+  --color-border-control: var(--input-border);
+  --color-text: var(--ink);
+  --color-text-muted: var(--muted);
+  --color-text-subtle: var(--muted);
+  --color-accent: var(--accent-ink);
+  --color-accent-bg: var(--accent-tint);
+  --color-focus: var(--focus);
+  --color-primary-bg: var(--accent);
+  --color-primary-bg-hover: var(--accent-hover);
+  --color-primary-text: var(--on-accent);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-tint);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-tint);
+  --color-danger-border: var(--danger);
+  --color-danger-solid: var(--danger);
+  --color-danger-solid-hover: var(--danger);
+  --color-danger-solid-text: var(--white);
+  --color-scrim: color-mix(in srgb, var(--paper) 72%, transparent);
+  --shadow-dialog: var(--shadow-pop);
+  --shadow-popover: var(--shadow-pop);
+}
+
+/* Nur die Wurzel der angemeldeten App füllt das Fenster. */
+#ssc-top {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.eli-app .visually-hidden {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Destruktive Buttons sind im Design immer umrandet, nie gefüllt. */
+.eli-app :is(a, button).btn-danger {
+  background: var(--white);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.eli-app :is(a, button).btn-danger:hover {
+  background: var(--danger-tint);
+}
+
+.eli-app .scrim {
+  backdrop-filter: blur(0.375rem);
+}
+
+.eli-app .dialog {
+  max-width: 35rem;
+  border-color: var(--line);
+  border-radius: var(--radius-xl);
+}
+
+.eli-dialog-host {
+  display: contents;
+}

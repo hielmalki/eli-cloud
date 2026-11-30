@@ -1,0 +1,857 @@
+/* Seiten der angemeldeten App, die über die Komponenten aus bundle.css hinausgehen. */
+
+/* ---------- Rahmen, Seitenleiste, mobiles Menü ---------- */
+.eli-app .app.eli-app-frame {
+  flex: 1;
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.eli-app .app-body {
+  gap: var(--space-3);
+}
+
+.eli-app .sidebar.eli-side {
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  max-width: var(--sidebar-width);
+  padding: var(--space-2) var(--space-1);
+  border-right: 0;
+  background: transparent;
+  gap: var(--space-2);
+}
+
+.eli-app .main.eli-main {
+  flex: 1 1 0;
+  padding: 0;
+}
+
+.eli-app .topbar {
+  border-bottom: 0;
+}
+
+/* Der Einklappen-Knopf bleibt ruhig im Hintergrund, bis die Seitenleiste benutzt wird. */
+@media (hover: hover) {
+  .eli-app .sidebar:not(.is-collapsed) .sidebar-collapse-btn {
+    opacity: 0;
+  }
+
+  .eli-app .sidebar:not(.is-collapsed):is(:hover, :focus-within) .sidebar-collapse-btn {
+    opacity: 1;
+  }
+}
+
+.eli-app .eli-side-user {
+  position: relative;
+  padding: var(--space-2) var(--space-1);
+  gap: var(--space-1);
+}
+
+.eli-app .eli-side-user .user-button {
+  flex: 1;
+  min-width: 0;
+}
+
+.eli-app .eli-page-fill {
+  flex: 1;
+}
+
+.eli-app .eli-app-footer {
+  margin-top: auto;
+  border-top: 0.0625rem solid var(--line);
+}
+
+@container app (min-width: 56.25rem) {
+  .eli-app .sidebar.eli-side.is-collapsed {
+    flex-basis: var(--sidebar-width-collapsed);
+    width: var(--sidebar-width-collapsed);
+  }
+
+  .eli-app .sidebar.is-collapsed .eli-side-top {
+    flex-direction: column;
+  }
+
+  .eli-app .sidebar.is-collapsed :is(.eli-side-space, .nav-label, .eli-count, .eli-side-label, .eli-side-recent) {
+    display: none;
+  }
+
+  .eli-app .sidebar.is-collapsed :is(.eli-side-item, .eli-side-new) {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .eli-app .sidebar.is-collapsed .eli-side-user {
+    flex-direction: column;
+    padding-inline: 0;
+  }
+
+  /* Eingeklappt steht dasselbe Zeichen schon in der Navigation. */
+  .eli-app .sidebar.is-collapsed .sidebar-settings {
+    display: none;
+  }
+}
+
+@container app (max-width: 56.1875rem) {
+  .eli-app .sidebar.eli-side {
+    display: none;
+  }
+
+  .eli-app .sidebar.eli-side.is-drawer {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    width: min(20rem, 86%);
+    max-width: none;
+    padding: var(--space-3);
+    overflow-y: auto;
+    background: var(--shell);
+  }
+
+  .eli-app .eli-page {
+    padding: var(--space-6) var(--space-4) var(--space-10);
+  }
+}
+
+/* ---------- Home und Apps ---------- */
+.eli-app .home-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-block: var(--space-8) var(--space-10);
+}
+
+.eli-app button.eli-entry {
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+}
+
+.eli-app button.eli-entry:hover {
+  border-color: var(--control-border);
+}
+
+.eli-app .home-apps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.eli-app .home-apps-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.eli-app .home-apps-end {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.eli-app .app-tile {
+  position: relative;
+}
+
+.eli-app .app-tile .name-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.eli-app .app-tile.is-tile .eli-thumb-badge {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
+.eli-app .eli-thumb.is-sand {
+  background: var(--sand);
+}
+
+.eli-app .eli-thumb.is-sage {
+  background: var(--sage);
+}
+
+.eli-app .eli-thumb.is-connect {
+  background: var(--connect);
+}
+
+.eli-app .eli-thumb-page .bar-long {
+  width: 85%;
+}
+
+.eli-app .eli-thumb-page .bar-mid {
+  width: 70%;
+}
+
+.eli-app .eli-thumb-page .bar-short {
+  width: 55%;
+}
+
+.eli-app .eli-thumb-page .bar-field {
+  width: 90%;
+  height: 1.125rem;
+  border: 0.0625rem solid var(--line);
+  background: var(--white);
+}
+
+.eli-app .thumb-blocks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.375rem;
+}
+
+.eli-app .thumb-blocks i {
+  height: 2.125rem;
+}
+
+.eli-app .home-note {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.eli-app .app-filter-switch [aria-pressed="true"] {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--shadow-panel);
+}
+
+.eli-app .view-switch [aria-pressed="true"] {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--shadow-panel);
+}
+
+/* ---------- People ---------- */
+.eli-app .people-rows .eli-row {
+  --cols: minmax(0, 1.4fr) minmax(0, 2fr) 7.5rem;
+}
+
+.eli-app .people-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.eli-app .people-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.625rem;
+  padding: 0 0.625rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  font-size: 0.75rem;
+}
+
+.eli-app .people-chip .eli-glyph {
+  width: 1rem;
+  height: 1rem;
+  font-size: 0.625rem;
+}
+
+.eli-app .people-chip .eli-btn-icon {
+  width: 1.5rem;
+  min-height: 1.5rem;
+}
+
+.eli-app .people-action {
+  text-align: right;
+}
+
+.eli-app .people-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 40rem;
+  padding: var(--space-4) 1.125rem;
+  border-radius: var(--radius-lg);
+  background: var(--closing);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 53.75rem) {
+  .eli-app .people-rows .eli-row {
+    --cols: minmax(0, 1fr);
+  }
+
+  .eli-app .people-rows .eli-row-head {
+    display: none;
+  }
+
+  .eli-app .people-action {
+    text-align: left;
+  }
+}
+
+/* ---------- Settings ---------- */
+.eli-app .settings-section {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: var(--space-8);
+  padding-block: 1.75rem;
+  border-top: 0.0625rem solid var(--line);
+}
+
+.eli-app .settings-section:first-of-type {
+  padding-top: var(--space-2);
+  border-top: 0;
+}
+
+.eli-app .settings-section h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.eli-app .settings-section > div:first-child p {
+  margin-top: var(--space-1);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.eli-app .settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.eli-app .settings-content .eli-field {
+  max-width: 28.75rem;
+}
+
+.eli-app .settings-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.eli-app .settings-card-text {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.eli-app .settings-card-text b,
+.eli-app .settings-card-text span {
+  display: block;
+}
+
+.eli-app .settings-card-text span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 53.75rem) {
+  .eli-app .settings-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+/* ---------- Teilen-Fenster (Entwurf: ShareDialog) ---------- */
+.eli-app .app-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.eli-app .preview-note {
+  max-width: 34ch;
+  color: var(--muted);
+}
+
+@media (max-width: 56.25rem) {
+  .eli-app .eli-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eli-app .eli-preview-stage {
+    min-height: 20rem;
+  }
+}
+
+/* ---------- Settings und Tarife ---------- */
+.eli-app .settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.eli-app .settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.eli-app .plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.eli-app .plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.eli-app .plan-price {
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.eli-app .plan-card ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.eli-app .plan-card li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* ---------- Publish-Fenster (Entwurf: AppConnect und AppBuild) ---------- */
+.eli-app .scrim:has(> .cm) {
+  align-items: flex-start;
+  padding: var(--space-18) var(--space-6) var(--space-6);
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  backdrop-filter: none;
+}
+
+.eli-app .cm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+}
+
+.eli-app .cm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-6) 1.75rem;
+  border-bottom: 0.0625rem solid var(--line);
+}
+
+.eli-app .cm-head h2,
+.eli-app .cm-headline h3 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+  letter-spacing: -0.03em;
+}
+
+.eli-app .cm-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: 1.75rem;
+}
+
+.eli-app .cm-step {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+.eli-app .cm-num {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.eli-app .cm-step.is-done .cm-num {
+  background: var(--success);
+  color: var(--white);
+}
+
+.eli-app .cm-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.eli-app .cm-step-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.eli-app .cm-step-text,
+.eli-app .cm-note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* Neun Zeilen der Nachricht; die Maske lässt die letzten auslaufen. Nur ihr Alphawert zählt. */
+.eli-app .cm-preview {
+  max-height: 11.25rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, var(--ink) 55%, transparent);
+}
+
+.eli-app .cm-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 4rem;
+  padding: var(--space-4) 1.75rem;
+  border-top: 0.0625rem solid var(--line);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--white);
+  font-size: 0.875rem;
+}
+
+.eli-app .cm-waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.eli-app .cm-stuck {
+  margin-left: auto;
+}
+
+.eli-app .cm-stuck summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  list-style: none;
+}
+
+.eli-app .cm-stuck summary::-webkit-details-marker {
+  display: none;
+}
+
+.eli-app .cm-stuck ul {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(21.25rem, calc(100% - 3.5rem));
+  padding: 0.875rem var(--space-4);
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-pop);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.eli-app .cm-stuck b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.eli-app .cm-stuck code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.eli-app .cm-build {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 2.25rem 1.75rem var(--space-8);
+  text-align: center;
+}
+
+.eli-app .cm-spin {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--accent-ink);
+}
+
+.eli-app .cm-mark {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+}
+
+.eli-app .cm-mark.is-ready {
+  background: var(--success);
+  color: var(--white);
+}
+
+.eli-app .cm-mark.is-failed {
+  color: var(--danger);
+}
+
+.eli-app .cm-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.eli-app .cm-headline p {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.eli-app .cm-track {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  width: 100%;
+  text-align: left;
+}
+
+.eli-app .cm-track .eli-progress {
+  height: 2.75rem;
+}
+
+.eli-app a.eli-seg.is-go {
+  flex: 1 1 auto;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.eli-app a.eli-seg.is-go:hover {
+  background: var(--accent-hover);
+}
+
+.eli-app .cm-error {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+  padding: var(--space-3) 0.875rem;
+  border-radius: var(--radius-md);
+  background: var(--danger-tint);
+  color: var(--danger);
+  font-size: 0.875rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.eli-app .cm-error span {
+  color: var(--ink);
+}
+
+.eli-app .cm-load-error {
+  padding: 0 1.75rem var(--space-4);
+}
+
+@media (max-width: 43.75rem) {
+  .eli-app .scrim:has(> .cm) {
+    padding: var(--space-4);
+  }
+
+  .eli-app .cm-head,
+  .eli-app .cm-body,
+  .eli-app .cm-foot,
+  .eli-app .cm-build {
+    padding-inline: var(--space-5);
+  }
+
+  .eli-app .cm-foot {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- App-Seite als Arbeitsbereich (Entwurf: See your app, then publish) ----------
+   Rahmen, Leiste, Werkzeuge, Vorschau und Dateien kommen aus bundle.css (.eli-work, .eli-pane …).
+   Hier stehen nur die Werte, die im Entwurf direkt an den Elementen oder im Helmet-Block stehen. */
+.eli-app .main.eli-main:has(.app-view) {
+  background: var(--work);
+}
+
+.eli-app .app-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.eli-app .app-view .eli-topbar {
+  min-height: 3.25rem;
+  border-bottom: 0;
+}
+
+.eli-app .eli-topbar-title h1 {
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.eli-app .aw-dot {
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: var(--radius-pill);
+  background: var(--control-border);
+}
+
+.eli-app .aw-dot.is-live {
+  background: var(--success);
+}
+
+.eli-app .aw-dot.is-failed {
+  background: var(--danger);
+}
+
+.eli-app .aw-ok {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--success-tint);
+  color: var(--success);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.eli-app .aw-ok-line {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.eli-app .aw-ok-next {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.eli-app .aw-ok-btn {
+  align-self: flex-start;
+  color: var(--ink);
+}
+
+.eli-app .aw-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.eli-app .aw-log li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+.eli-app .aw-log b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.eli-app .aw-spin-btn .eli-spin {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.eli-app .aw-full {
+  width: 100%;
+}
+
+.eli-app .aw-grow {
+  flex: 1;
+}
+
+.eli-app .aw-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.eli-app .aw-start {
+  align-self: flex-start;
+}
+
+.eli-app .aw-quiet {
+  color: var(--muted);
+}
+
+.eli-app .aw-medium {
+  font-weight: 500;
+}
+
+.eli-app .aw-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eli-app .aw-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.eli-app .aw-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.eli-app .aw-small-error {
+  font-size: 0.78125rem;
+}
+
+.eli-app .aw-versions .eli-ttable-row {
+  --cols: 4.75rem minmax(0, 1fr) auto;
+}
+
+.eli-app .aw-people .eli-ttable-row {
+  --cols: minmax(0, 1fr) auto;
+}
+
+.eli-app .aw-manual-copy {
+  width: 100%;
+  min-height: 6rem;
+  font-family: var(--font-mono);
+}
+
+.eli-app .aw-files-note {
+  padding: 0 var(--space-2);
+}
+
+.eli-app .app-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--white);
+}
